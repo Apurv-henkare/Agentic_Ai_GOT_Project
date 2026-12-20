@@ -10,7 +10,7 @@ The Tribunal: a web app that takes a charge sheet (a moral decision to judge), r
 
 - Next.js 16 (App Router) with TypeScript, strict mode. **This Next.js version has breaking changes from older versions.** Before writing Next.js code, read the relevant guide in `node_modules/next/dist/docs/` (see [AGENTS.md](AGENTS.md)). `cacheComponents` is on in `next.config.ts`.
 - Tailwind CSS for styling
-- API routes in `src/app/api/` run on the Node.js runtime (`export const runtime = "nodejs"`)
+- API routes in `src/app/api/` run on the Node.js runtime by default. Do not add a `runtime`, `dynamic` or `revalidate` export: Cache Components does not support them
 - Zod for validating input and LLM output
 - Supabase: Postgres + Auth (email and password) + Row Level Security, via `@supabase/ssr`
 - OpenRouter chat completions API, called with `fetch` from the server only
@@ -30,7 +30,7 @@ src/components/        UI pieces
 src/lib/               tribunal.ts (orchestration), openrouter.ts, prompts.ts,
                        validate.ts, auth.ts, rateLimit.ts, supabase/{client,server,admin}.ts
 src/types/             shared types
-src/middleware.ts      redirects logged-out visitors to /login
+src/proxy.ts           refreshes the Supabase session, redirects logged-out visitors to /login (Next.js 16 renamed middleware to proxy)
 tests/                 Vitest tests
 ```
 
