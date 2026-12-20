@@ -74,3 +74,8 @@ Each entry records what was decided, why, and when. Newest last.
 
 **Decision:** Added `GET /api/status` (signed-in only) so the home page can say "The AI service is not set up yet" before the user presses start. A run still `running` 10 minutes after it began is ended as `failed` when it is next read, and does not block new runs.
 **Why:** `after()` work can be cut off if the server stops. Without this, a run could look like it is working forever and block the user.
+
+### D14 · 20 Dec 2026 · Charge sheet is entered as text, no file upload
+
+**Decision:** The user submits the charge sheet through the text boxes on the home page, pre-filled with the official sheet from the asset pack. Editing is optional. There is no file upload.
+**Why:** The definition of done asks that "the user submits a charge sheet in the agreed format" and does not say how. Fixed text boxes keep the format agreed (the same 8 sections, checked field by field) and avoid file-type and layout errors.
