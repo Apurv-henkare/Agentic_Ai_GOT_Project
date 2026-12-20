@@ -8,7 +8,7 @@ The Tribunal: a web app that takes a charge sheet (a moral decision to judge), r
 
 ## Stack
 
-- Next.js (App Router) with TypeScript, strict mode
+- Next.js 16 (App Router) with TypeScript, strict mode. **This Next.js version has breaking changes from older versions.** Before writing Next.js code, read the relevant guide in `node_modules/next/dist/docs/` (see [AGENTS.md](AGENTS.md)). `cacheComponents` is on in `next.config.ts`.
 - Tailwind CSS for styling
 - API routes in `src/app/api/` run on the Node.js runtime (`export const runtime = "nodejs"`)
 - Zod for validating input and LLM output
