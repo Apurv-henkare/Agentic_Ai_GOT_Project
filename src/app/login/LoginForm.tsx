@@ -89,7 +89,7 @@ export function LoginForm() {
         disabled={busy}
         className="btn-seal mt-1"
       >
-        {busy ? "Opening the doors…" : mode === "login" ? "Log in" : "Create account"}
+        {busy ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
       </button>
 
       <p className="text-center text-[0.95rem] text-ash">

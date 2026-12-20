@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ScalesEmblem } from "@/components/Emblems";
 import { LoginForm } from "./LoginForm";
 
-export const metadata: Metadata = { title: "Enter the court · The Tribunal" };
+export const metadata: Metadata = { title: "Log in · The Tribunal" };
 
 export default function LoginPage() {
   return (
@@ -13,16 +13,16 @@ export default function LoginPage() {
           The Tribunal
         </h1>
         <p className="max-w-md text-lg text-parchment-dim">
-          A queen lies dead in the throne room, and the man who loved her holds the knife.
-          Four voices will argue it. Three judges will rule, each alone.
+          Was Jon Snow right to kill Daenerys? Four AI lawyers argue the case. Three AI judges
+          each decide on their own.
         </p>
         <p className="max-w-md italic text-ash">
-          Their verdicts are never weighed against each other. The last judgment is yours.
+          You see all three answers side by side. They are never added up into one.
         </p>
       </section>
 
       <section className="sheet flex flex-col gap-5 p-8">
-        <h2 className="font-display text-xl tracking-wider text-gold-bright">Enter the court</h2>
+        <h2 className="font-display text-xl tracking-wider text-gold-bright">Log in</h2>
         <LoginForm />
       </section>
     </main>

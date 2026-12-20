@@ -66,10 +66,10 @@ export function RunView({ id }: { id: string }) {
 
   if (problem === "not-found") {
     return (
-      <Notice title="No such record">
-        This run doesn&apos;t exist, or it belongs to someone else.{" "}
+      <Notice title="Trial not found">
+        This trial doesn&apos;t exist, or it belongs to someone else.{" "}
         <Link href="/runs" className="text-gold-bright underline underline-offset-4">
-          Go to your record
+          Go to my trials
         </Link>
         .
       </Notice>
@@ -77,15 +77,15 @@ export function RunView({ id }: { id: string }) {
   }
   if (problem === "signed-out") {
     return (
-      <Notice title="Your session has ended">
+      <Notice title="You&apos;ve been logged out">
         <Link href="/login" className="text-gold-bright underline underline-offset-4">
           Log in again
         </Link>{" "}
-        to read this run.
+        to see this trial.
       </Notice>
     );
   }
-  if (!data) return <p className="italic text-ash">Opening the record…</p>;
+  if (!data) return <p className="italic text-ash">Loading…</p>;
 
   const byAgent = Object.fromEntries(data.outputs.map((o) => [o.agent, o])) as Record<AgentKey, OutputRow>;
   const { run } = data;
@@ -103,9 +103,9 @@ export function RunView({ id }: { id: string }) {
       <section aria-labelledby="verdicts">
         <div className="mb-4 flex items-baseline justify-between gap-4">
           <h2 id="verdicts" className="font-display text-xl tracking-wider text-gold-bright">
-            The verdicts
+            What the judges decided
           </h2>
-          <span className="text-sm italic text-ash">Judge A · Judge B · Judge C, each ruling alone</span>
+          <span className="text-sm italic text-ash">Each judge decided alone</span>
         </div>
         <div className="grid gap-5 lg:grid-cols-3">
           {JUDGE_KEYS.map((k) => (
@@ -123,7 +123,7 @@ export function RunView({ id }: { id: string }) {
 
       <section aria-labelledby="arguments">
         <h2 id="arguments" className="mb-4 font-display text-xl tracking-wider text-gold-bright">
-          The arguments
+          What the lawyers said
         </h2>
         <div className="grid gap-5 md:grid-cols-2">
           <div className="flex flex-col gap-5">
@@ -165,19 +165,19 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
 function StatusLine({ run }: { run: RunData["run"] }) {
   const lines: Record<RunStatus, { label: string; tone: string; text: string }> = {
     running: {
-      label: "In session",
+      label: "Running",
       tone: "text-gold-bright",
-      text: "The court is in session. The advocates speak first, then the judges retire to rule.",
+      text: "The four lawyers speak first, then the three judges decide. This page updates by itself.",
     },
     completed: {
       label: "Completed",
       tone: "text-moss",
-      text: "All three judges have ruled.",
+      text: "All three judges have decided.",
     },
     partial: {
       label: "Partly failed",
       tone: "text-gold-bright",
-      text: "At least one judge failed to rule. The verdicts that were given are shown; the failures are marked.",
+      text: "At least one judge failed. The other answers are shown below.",
     },
     failed: {
       label: "Failed",
@@ -211,7 +211,7 @@ function SideTitle({ side }: { side: "Defence" | "Prosecution" }) {
   return (
     <p className={`flex items-center gap-2 smallcaps ${defence ? "text-steel-bright" : "text-blood-bright"}`}>
       {defence ? <SwordEmblem className="h-5 w-5" /> : <CrownEmblem className="h-5 w-5" />}
-      {side}
+      {defence ? "Defence (for Jon)" : "Prosecution (against Jon)"}
     </p>
   );
 }
@@ -220,7 +220,7 @@ function StateTag({ output }: { output: OutputRow | undefined }) {
   const status = output?.status ?? "pending";
   const map = {
     pending: ["Waiting", "text-ash"],
-    running: ["Speaking…", "text-gold-bright candle"],
+    running: ["Working…", "text-gold-bright candle"],
     ok: ["Done", "text-moss"],
     failed: ["Failed", "text-blood-bright"],
     skipped: ["Not run", "text-ash"],
@@ -243,7 +243,7 @@ function FailureBody({ output }: { output: OutputRow }) {
 function Waiting({ output }: { output: OutputRow | undefined }) {
   return (
     <p className="italic text-ash">
-      {output?.status === "running" ? "Is speaking. The answer will appear here." : "Has not been called yet."}
+      {output?.status === "running" ? "Working on it. The answer will appear here." : "Waiting to start."}
     </p>
   );
 }
@@ -276,7 +276,7 @@ function VerdictCard({ agent, output }: { agent: JudgeKey; output: OutputRow | u
           >
             {content.verdict}
           </p>
-          <Block title="Main principle">{content.mainPrinciple}</Block>
+          <Block title="Main rule used">{content.mainPrinciple}</Block>
           <Block title="Reasons">
             <ol className="ml-5 list-decimal space-y-1.5">
               {content.reasons.map((r, i) => (
@@ -284,13 +284,13 @@ function VerdictCard({ agent, output }: { agent: JudgeKey; output: OutputRow | u
               ))}
             </ol>
           </Block>
-          <Block title="Strongest objection">
+          <Block title="Best argument against, and the reply">
             <p>{content.strongestObjection.objection}</p>
             <p className="mt-1.5 border-l border-gold/50 pl-3 text-parchment-dim">
               {content.strongestObjection.answer}
             </p>
           </Block>
-          <Block title="What could flip it">{content.doubt}</Block>
+          <Block title="What could change the answer">{content.doubt}</Block>
         </>
       ) : output && (output.status === "failed" || output.status === "skipped") ? (
         <FailureBody output={output} />
@@ -321,20 +321,20 @@ function AdvocateCard({ agent, output }: { agent: AdvocateKey; output: OutputRow
       {content ? (
         <>
           <p className="text-lg leading-relaxed">{content.position}</p>
-          <Block title="Argument">
+          <Block title="Main points">
             <ol className="ml-5 list-decimal space-y-1.5">
               {content.points.map((p, i) => (
                 <li key={i}>{p}</li>
               ))}
             </ol>
           </Block>
-          <Block title="The strongest point against">
+          <Block title="Best argument against, and the reply">
             <p>{content.strongestPointAgainst.objection}</p>
             <p className="mt-1.5 border-l border-gold/50 pl-3 text-parchment-dim">
               {content.strongestPointAgainst.answer}
             </p>
           </Block>
-          <Block title="Doubt">{content.doubt}</Block>
+          <Block title="What they are unsure about">{content.doubt}</Block>
           <blockquote className="border-l-2 border-gold/60 pl-4 italic text-parchment-dim">
             {content.closing}
           </blockquote>

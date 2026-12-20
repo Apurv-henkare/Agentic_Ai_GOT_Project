@@ -13,7 +13,7 @@ type RunSummary = {
 };
 
 const STATUS_LABEL: Record<RunStatus, [string, string]> = {
-  running: ["In session", "text-gold-bright"],
+  running: ["Running", "text-gold-bright"],
   completed: ["Completed", "text-moss"],
   partial: ["Partly failed", "text-gold-bright"],
   failed: ["Failed", "text-blood-bright"],
@@ -36,15 +36,15 @@ export function RunList() {
   if (error) {
     return <p role="alert" className="border-l-2 border-blood-bright bg-blood/15 px-4 py-3">{error}</p>;
   }
-  if (!runs) return <p className="italic text-ash">Unrolling the record…</p>;
+  if (!runs) return <p className="italic text-ash">Loading…</p>;
 
   if (runs.length === 0) {
     return (
       <div className="sheet p-8 text-center">
         <h2 className="font-display text-xl tracking-wide">Start your first tribunal</h2>
-        <p className="mt-2 text-parchment-dim">The record is empty. Bring a case before the court.</p>
+        <p className="mt-2 text-parchment-dim">You haven&apos;t started any trials yet.</p>
         <Link href="/" className="btn-seal mt-5 inline-block">
-          Bring a case
+          Start a trial
         </Link>
       </div>
     );

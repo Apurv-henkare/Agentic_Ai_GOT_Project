@@ -47,8 +47,8 @@ export function Header() {
           <span className="font-display text-lg tracking-[0.12em]">THE TRIBUNAL</span>
         </Link>
         <nav className="flex items-center gap-5 text-[0.95rem]">
-          {link("/", "Bring a case")}
-          {link("/runs", "The record")}
+          {link("/", "New trial")}
+          {link("/runs", "My trials")}
           <span className="hidden h-4 w-px bg-rule sm:block" />
           {email && <span className="hidden text-sm italic text-ash sm:inline">{email}</span>}
           <button type="button" onClick={logout} className="smallcaps text-parchment-dim hover:text-blood-bright">
