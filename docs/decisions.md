@@ -1,0 +1,61 @@
+# Decisions log
+
+Each entry records what was decided, why, and when. Newest last.
+
+---
+
+### D1 · 20 Dec 2026 · Build the project in one day
+
+**Decision:** Build, test locally, and deploy the whole app on 20 December, ahead of the course checkpoint (22 Dec) and final deadline (24 Dec).
+**Why:** Leaves buffer time for fixes before the deadlines.
+
+### D2 · 20 Dec 2026 · Stack: Next.js + Supabase + Vercel + OpenRouter
+
+**Decision:** Next.js (TypeScript) for both front end and back end (API routes on Node.js), Tailwind for styling, Zod for validation, Supabase for Postgres and Auth, Vercel for hosting, OpenRouter for LLM calls.
+**Why:** One language and one project for front end and back end; Supabase gives database and login in one service; Vercel deploys Next.js from GitHub with no setup; OpenRouter was named in the course.
+**Rejected:** Spring Boot or Express as a separate back end (two projects, more setup, harder free hosting). Cloudflare hosting (needs an adapter, and reading prompt files from disk is harder there).
+
+### D3 · 20 Dec 2026 · Authentication and authorization are required
+
+**Decision:** Users must log in (Supabase Auth, email and password). Each user sees only their own runs, enforced in API routes and by Row Level Security. Rate limit of 5 runs per user per hour, one running run at a time.
+**Why:** Required for the project. The rate limit also protects the OpenRouter budget, since one run costs 7 LLM calls.
+**Rejected for v1:** Google login (needs extra OAuth setup), admin role.
+
+### D4 · 20 Dec 2026 · Course materials are not published
+
+**Decision:** The professor's slide deck and asset pack are kept locally and listed in `.gitignore`. They were removed from the repository in commit `45567cc`. Agent profiles needed by the app are kept as text in `prompts/`.
+**Why:** Course materials are not ours to publish in a public repository.
+**Note:** The files still exist in the first commit's history.
+
+### D5 · 20 Dec 2026 · One-shot agents, no retries
+
+**Decision:** Each of the 7 agents is called exactly once per run. No automatic retry. Each call times out after 90 seconds.
+**Why:** Matches the course protocol (each agent alone, one output). Keeps the audit simple: every stored output is the one answer the agent gave. A user who wants another try starts a new run.
+
+### D6 · 20 Dec 2026 · Agents answer in JSON, validated with Zod
+
+**Decision:** Each agent is told to answer with one JSON object in the required format. The server parses and validates it; anything invalid is a failure with a stated reason.
+**Why:** The required formats (position, 3 points, closing ≤ 120 words; verdict, principle, ≥ 2 reasons) become checkable in code, which makes "a failure looks like a failure" enforceable.
+
+### D7 · 20 Dec 2026 · If an advocate fails, judges do not run
+
+**Decision:** Judges run only when all 4 advocates succeeded. Otherwise the run is `failed` and judges are marked `skipped`.
+**Why:** The protocol gives every judge all four arguments. A judge ruling on three arguments would be a different, unfair trial.
+
+### D8 · 20 Dec 2026 · Background run with polling
+
+**Decision:** `POST /api/runs` answers at once with a run id and continues the run with Next.js `after()`. The run page polls `GET /api/runs/:id` every 2 seconds.
+**Why:** A run takes about 30–90 seconds. Polling lets the page show live progress for each agent instead of a blank wait.
+
+### D9 · 20 Dec 2026 · No mock mode; missing key is a clear error
+
+**Decision:** The app has no mock or fake answers. While `OPENROUTER_API_KEY` is empty, everything else works (login, charge sheet, history), and starting a run returns `503` "The AI service is not set up yet." without creating a run. The key will be added when it arrives.
+**Why:** The app must only ever show real model answers. A missing key is a failure and must look like one.
+**Testing:** Validation and failure handling are checked by unit tests with sample answers kept in `tests/`. The full flow is tested end to end once the key is set.
+**Replaces:** An earlier draft with a `MOCK_AI` switch, dropped the same day.
+
+### D10 · 20 Dec 2026 · Email confirmation turned off
+
+**Decision:** In Supabase (Authentication → Sign In / Providers), "Confirm email" is off. A new user is signed in right after sign-up.
+**Why:** The free plan's built-in email sender allows only a few emails per hour, which would block testing sign-up with several accounts.
+**Revisit:** Turn it back on, with a custom email sender, if the app is used beyond the course.
