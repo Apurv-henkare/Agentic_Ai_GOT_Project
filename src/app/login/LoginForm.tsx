@@ -53,33 +53,33 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-      <label className="flex flex-col gap-1 text-sm">
-        Email
+      <label className="flex flex-col gap-1.5">
+        <span className="smallcaps text-sm text-parchment-dim">Email</span>
         <input
           type="email"
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="name@example.com"
-          className="rounded-md border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+          className="field"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm">
-        Password
+      <label className="flex flex-col gap-1.5">
+        <span className="smallcaps text-sm text-parchment-dim">Password</span>
         <input
           type="password"
           autoComplete={mode === "login" ? "current-password" : "new-password"}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="rounded-md border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+          className="field"
         />
         {mode === "signup" && (
-          <span className="text-xs text-zinc-500">At least {MIN_PASSWORD} characters.</span>
+          <span className="text-sm italic text-ash">At least {MIN_PASSWORD} characters.</span>
         )}
       </label>
 
       {error && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="border-l-2 border-blood-bright bg-blood/15 px-3 py-2 text-[0.95rem] text-parchment">
           {error}
         </p>
       )}
@@ -87,14 +87,14 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={busy}
-        className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
+        className="btn-seal mt-1"
       >
-        {busy ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
+        {busy ? "Opening the doors…" : mode === "login" ? "Log in" : "Create account"}
       </button>
 
-      <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-center text-[0.95rem] text-ash">
         {mode === "login" ? "New here?" : "Already have an account?"}{" "}
-        <button type="button" onClick={switchMode} className="underline">
+        <button type="button" onClick={switchMode} className="text-gold-bright underline decoration-gold/50 underline-offset-4 hover:text-parchment">
           {mode === "login" ? "Create an account" : "Log in"}
         </button>
       </p>

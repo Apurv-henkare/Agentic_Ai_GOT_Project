@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Cinzel, EB_Garamond } from "next/font/google";
 import { Suspense } from "react";
 import { Header } from "@/components/Header";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Cinzel for carved-stone headings, EB Garamond for the court record.
+const cinzel = Cinzel({
+  variable: "--font-cinzel",
   subsets: ["latin"],
+  weight: ["400", "600"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const garamond = EB_Garamond({
+  variable: "--font-garamond",
   subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -22,15 +25,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
+    <html lang="en" className={`${cinzel.variable} ${garamond.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
         <Suspense fallback={null}>
           <Header />
         </Suspense>
         {children}
+        <footer className="mt-auto border-t border-rule/60 px-6 py-5 text-center text-sm text-ash">
+          <span className="smallcaps">The Tribunal</span> · a course project, Agentic Software
+          Engineering, Plaksha University · characters from HBO&apos;s <em>Game of Thrones</em>,
+          used for a classroom exercise
+        </footer>
       </body>
     </html>
   );

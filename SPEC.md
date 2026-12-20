@@ -95,7 +95,7 @@ All 7 calls use **the same model**, set by `OPENROUTER_MODEL`. The model used is
 
 ## 7. Output formats and validation
 
-Each agent is told to answer with **one JSON object only**. The back end parses it and validates it with Zod. If the answer is not valid JSON, or breaks any rule below, that agent's output is `failed` with the reason stored. **An invalid answer is never shown as if it were valid, and the app never fills in a missing part.**
+Each agent is told to answer with **one JSON object only**. The back end parses it and validates it with Zod. If the answer is not valid JSON, or breaks any rule below, that agent's output is `failed` with the reason stored. One surrounding Markdown code fence (```json … ```) is removed before parsing, because models often add it; any other text around the JSON is a failure. Extra keys are ignored and not stored; the required keys are checked as listed. **An invalid answer is never shown as if it were valid, and the app never fills in a missing part.**
 
 ### 7.1 Advocate output
 
@@ -147,7 +147,8 @@ A failure must look like a failure. These cases are failures:
 | Timeout after 90 s | "Failed: no answer within 90 seconds." |
 | Answer is not valid JSON | "Failed: the answer was not in the required format." |
 | Answer breaks a format rule | "Failed: " + the first broken rule, such as "closing is 143 words (max 120)". |
-| Advocate failed, so judges skipped | Each judge shows "Not run: an advocate failed." |
+| Advocate failed, so judges skipped | Each judge shows "Not run: an advocate failed (name)." |
+| Server stopped mid-run (still `running` after 10 minutes) | The run and its unfinished agents show "Failed: the run stopped unexpectedly before it finished." |
 
 Rules:
 
@@ -198,8 +199,9 @@ Next.js API routes on Vercel (Node.js runtime)
 | Method and path | Purpose | Success | Errors |
 |---|---|---|---|
 | `POST /api/runs` | Start a run. Body: the charge sheet. | `201 { runId }` | `400` invalid input · `401` no session · `409` run in progress · `429` rate limit · `503` AI service not set up |
-| `GET /api/runs` | List own runs, newest first | `200 [ { id, caseId, status, createdAt } ]` | `401` |
+| `GET /api/runs` | List own runs, newest first (up to 50), with each judge's verdict listed separately | `200 { runs: [ { id, caseId, status, createdAt, finishedAt, verdicts } ] }` | `401` |
 | `GET /api/runs/:id` | One run with its 7 outputs | `200 { run, outputs }` | `401` · `404` not found or not yours |
+| `GET /api/status` | Whether runs can start (never returns the key) | `200 { aiReady }` | `401` |
 
 ### 10.2 Environment variables
 

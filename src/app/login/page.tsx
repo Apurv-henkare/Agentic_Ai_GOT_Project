@@ -1,18 +1,30 @@
 import type { Metadata } from "next";
+import { ScalesEmblem } from "@/components/Emblems";
 import { LoginForm } from "./LoginForm";
 
-export const metadata: Metadata = { title: "Log in · The Tribunal" };
+export const metadata: Metadata = { title: "Enter the court · The Tribunal" };
 
 export default function LoginPage() {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-6 py-16">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">The Tribunal</h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Four advocates argue. Three judges rule alone. Log in to start a run.
+    <main className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-12 px-6 py-16 md:grid-cols-[1.1fr_0.9fr]">
+      <section className="flex flex-col gap-5">
+        <ScalesEmblem className="h-14 w-14 text-gold" />
+        <h1 className="font-display text-4xl leading-tight tracking-wide md:text-5xl">
+          The Tribunal
+        </h1>
+        <p className="max-w-md text-lg text-parchment-dim">
+          A queen lies dead in the throne room, and the man who loved her holds the knife.
+          Four voices will argue it. Three judges will rule, each alone.
         </p>
-      </div>
-      <LoginForm />
+        <p className="max-w-md italic text-ash">
+          Their verdicts are never weighed against each other. The last judgment is yours.
+        </p>
+      </section>
+
+      <section className="sheet flex flex-col gap-5 p-8">
+        <h2 className="font-display text-xl tracking-wider text-gold-bright">Enter the court</h2>
+        <LoginForm />
+      </section>
     </main>
   );
 }

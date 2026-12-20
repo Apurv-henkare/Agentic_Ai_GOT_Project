@@ -59,3 +59,18 @@ Each entry records what was decided, why, and when. Newest last.
 **Decision:** In Supabase (Authentication → Sign In / Providers), "Confirm email" is off. A new user is signed in right after sign-up.
 **Why:** The free plan's built-in email sender allows only a few emails per hour, which would block testing sign-up with several accounts.
 **Revisit:** Turn it back on, with a custom email sender, if the app is used beyond the course.
+
+### D11 · 20 Dec 2026 · Tolerate one code fence and extra keys in model answers
+
+**Decision:** Before parsing, one surrounding ```json code fence is removed. Extra keys in an answer are ignored and dropped. Any other text around the JSON, a missing key, or a broken rule is still a failure.
+**Why:** Many models wrap JSON in a code fence or add a harmless field even when told not to. Failing on that would hide good answers without making the result more honest. The verdict words, point count, word limit and required keys stay strict.
+
+### D12 · 20 Dec 2026 · Courtroom look, original emblems
+
+**Decision:** A dark "court record" design: iron black, parchment text, steel blue for the defence, blood red for the prosecution, dull gold for the bench. Cinzel for headings and EB Garamond for text, loaded with `next/font` (no new npm dependency). Emblems (scales, sword, broken crown, wax seals) are simple SVGs drawn for this project.
+**Why:** The user asked for a look that feels made by a person and fits the story. No show artwork, logos or house sigils are used, to stay clear of copyright.
+
+### D13 · 20 Dec 2026 · `GET /api/status` and stale runs
+
+**Decision:** Added `GET /api/status` (signed-in only) so the home page can say "The AI service is not set up yet" before the user presses start. A run still `running` 10 minutes after it began is ended as `failed` when it is next read, and does not block new runs.
+**Why:** `after()` work can be cut off if the server stops. Without this, a run could look like it is working forever and block the user.

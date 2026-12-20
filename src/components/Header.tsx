@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ScalesEmblem } from "@/components/Emblems";
 import { createClient } from "@/lib/supabase/client";
 
-// Top bar with navigation, the signed-in email and a logout button.
-// Hidden on the login page.
+// Top bar: the court's name, the two places you can go, who is signed
+// in, and leaving. Hidden on the login page.
 export function Header() {
   const pathname = usePathname();
   const [email, setEmail] = useState<string | null>(null);
@@ -26,26 +27,34 @@ export function Header() {
     window.location.replace("/login");
   }
 
+  const link = (href: string, label: string) => {
+    const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+    return (
+      <Link
+        href={href}
+        className={`smallcaps transition-colors ${active ? "text-gold-bright" : "text-parchment-dim hover:text-parchment"}`}
+      >
+        {label}
+      </Link>
+    );
+  };
+
   return (
-    <header className="border-b border-zinc-200 dark:border-zinc-800">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-3 text-sm">
-        <nav className="flex items-center gap-4">
-          <Link href="/" className="font-semibold">
-            The Tribunal
-          </Link>
-          <Link href="/" className="text-zinc-600 hover:underline dark:text-zinc-400">
-            New run
-          </Link>
-          <Link href="/runs" className="text-zinc-600 hover:underline dark:text-zinc-400">
-            Your runs
-          </Link>
-        </nav>
-        <div className="flex items-center gap-3">
-          {email && <span className="hidden text-zinc-500 sm:inline">{email}</span>}
-          <button type="button" onClick={logout} className="underline">
+    <header className="border-b border-rule/70 bg-iron/80">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-3">
+        <Link href="/" className="flex items-center gap-2 text-parchment">
+          <ScalesEmblem className="h-6 w-6 text-gold" />
+          <span className="font-display text-lg tracking-[0.12em]">THE TRIBUNAL</span>
+        </Link>
+        <nav className="flex items-center gap-5 text-[0.95rem]">
+          {link("/", "Bring a case")}
+          {link("/runs", "The record")}
+          <span className="hidden h-4 w-px bg-rule sm:block" />
+          {email && <span className="hidden text-sm italic text-ash sm:inline">{email}</span>}
+          <button type="button" onClick={logout} className="smallcaps text-parchment-dim hover:text-blood-bright">
             Log out
           </button>
-        </div>
+        </nav>
       </div>
     </header>
   );
