@@ -23,7 +23,7 @@ Each entry records what was decided, why, and when. Newest last.
 
 ### D4 · 20 Dec 2026 · Course materials are not published
 
-**Decision:** The professor's slide deck and asset pack are kept locally and listed in `.gitignore`. They were removed from the repository in commit `45567cc`. Agent profiles needed by the app are kept as text in `prompts/`.
+**Decision:** The professor's slide deck and asset pack are kept locally and listed in `.gitignore`. They were removed from the repository in commit `fd2fb73`. Agent profiles needed by the app are kept as text in `prompts/`.
 **Why:** Course materials are not ours to publish in a public repository.
 **Note:** The files still exist in the first commit's history.
 
