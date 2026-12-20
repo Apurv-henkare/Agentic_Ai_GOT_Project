@@ -1,10 +1,10 @@
 // The run protocol (SPEC.md section 6). It depends only on the
 // interfaces below, so tests can drive it without a network or database.
 
-import type { CallModel } from "@/lib/openrouter";
-import type { PromptLibrary } from "@/lib/prompts";
-import { buildAdvocateMessages, buildJudgeMessages } from "@/lib/promptText";
-import { parseAdvocateOutput, parseJudgeOutput } from "@/lib/validate";
+import type { CallModel } from "@/backend/llm/openrouter";
+import type { PromptLibrary } from "@/backend/tribunal/promptFiles";
+import { buildAdvocateMessages, buildJudgeMessages } from "@/backend/tribunal/promptText";
+import { parseAdvocateOutput, parseJudgeOutput } from "@/shared/validate";
 import type {
   AdvocateKey,
   AdvocateOutput,
@@ -12,8 +12,8 @@ import type {
   ChargeSheet,
   JudgeOutput,
   RunStatus,
-} from "@/types/tribunal";
-import { ADVOCATE_KEYS, AGENTS, JUDGE_KEYS } from "@/types/tribunal";
+} from "@/shared/types";
+import { ADVOCATE_KEYS, AGENTS, JUDGE_KEYS } from "@/shared/types";
 
 export type RunStore = {
   markRunning(agent: AgentKey): Promise<void>;

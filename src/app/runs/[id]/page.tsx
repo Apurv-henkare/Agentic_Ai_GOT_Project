@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { RunView } from "./RunView";
+import { RunView } from "@/frontend/views/RunView";
 
 export const metadata: Metadata = { title: "Trial · The Tribunal" };
 

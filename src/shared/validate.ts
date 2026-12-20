@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { AdvocateOutput, ChargeSheet, JudgeOutput } from "@/types/tribunal";
+import type { AdvocateOutput, ChargeSheet, JudgeOutput } from "@/shared/types";
 
 // ---------- Charge sheet (SPEC.md section 4) ----------
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CrownEmblem, Seal, SwordEmblem } from "@/components/Emblems";
+import { CrownEmblem, Seal, SwordEmblem } from "@/frontend/components/Emblems";
 import type {
   AdvocateKey,
   AdvocateOutput,
@@ -12,8 +12,8 @@ import type {
   JudgeOutput,
   OutputRow,
   RunStatus,
-} from "@/types/tribunal";
-import { ADVOCATE_KEYS, AGENTS, JUDGE_KEYS } from "@/types/tribunal";
+} from "@/shared/types";
+import { ADVOCATE_KEYS, AGENTS, JUDGE_KEYS } from "@/shared/types";
 
 type RunData = {
   run: {

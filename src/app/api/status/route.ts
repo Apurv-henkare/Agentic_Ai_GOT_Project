@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSessionUser, unauthorized } from "@/lib/auth";
-import { aiConfig } from "@/lib/openrouter";
+import { getSessionUser, unauthorized } from "@/backend/auth/session";
+import { aiConfig } from "@/backend/llm/openrouter";
 
 // GET /api/status: whether runs can start. Never returns the key.
 export async function GET() {

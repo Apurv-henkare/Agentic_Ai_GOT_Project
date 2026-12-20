@@ -5,8 +5,8 @@ import type {
   AdvocateKey,
   AdvocateOutput,
   ChargeSheet,
-} from "@/types/tribunal";
-import { ADVOCATE_KEYS, AGENTS } from "@/types/tribunal";
+} from "@/shared/types";
+import { ADVOCATE_KEYS, AGENTS } from "@/shared/types";
 
 export type ChatMessage = { role: "system" | "user"; content: string };
 

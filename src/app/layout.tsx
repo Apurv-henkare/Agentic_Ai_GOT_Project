@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Cinzel, EB_Garamond } from "next/font/google";
 import { Suspense } from "react";
-import { Header } from "@/components/Header";
+import { Header } from "@/frontend/components/Header";
 import "./globals.css";
 
 // Cinzel for carved-stone headings, EB Garamond for the court record.

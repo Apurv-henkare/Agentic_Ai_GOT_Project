@@ -24,12 +24,15 @@ SPEC.md, CLAUDE.md, README.md
 docs/                  decisions.md (audit trail), architecture.md, verification.md
 prompts/               charge-sheet.md, advocates/*.md, judges/*.md, formats/*.md
 supabase/migrations/   SQL for tables and RLS
-src/app/               pages: / , /login , /runs , /runs/[id]
-src/app/api/runs/      POST /api/runs, GET /api/runs, GET /api/runs/[id]
-src/components/        UI pieces
-src/lib/               tribunal.ts (orchestration), openrouter.ts, prompts.ts,
-                       validate.ts, auth.ts, rateLimit.ts, supabase/{client,server,admin}.ts
-src/types/             shared types
+src/README.md          how the folders map to front end / back end (deck slide 9)
+src/app/               Next.js routing only, kept thin: pages / , /login , /runs , /runs/[id]
+src/app/api/           POST+GET /api/runs, GET /api/runs/[id], GET /api/status
+src/frontend/          BROWSER: components/ (Header, Emblems), forms/ (LoginForm,
+                       ChargeSheetForm), views/ (RunView, RunList), supabaseBrowser.ts
+src/backend/           SERVER ONLY: tribunal/ (orchestrator, promptText, promptFiles),
+                       llm/openrouter.ts, database/ (adminClient, serverClient, runStore),
+                       auth/ (session, rateLimit)
+src/shared/            used by both: types.ts, validate.ts (Zod), env.ts (public values)
 src/proxy.ts           refreshes the Supabase session, redirects logged-out visitors to /login (Next.js 16 renamed middleware to proxy)
 tests/                 Vitest tests
 ```
@@ -37,7 +40,7 @@ tests/                 Vitest tests
 ## Hard rules (never break these)
 
 1. **Secrets stay on the server.** `OPENROUTER_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are read only in server code. Never prefix them with `NEXT_PUBLIC_`. Never log them. Never commit `.env`.
-2. **The browser never calls OpenRouter.** All LLM calls go through `src/lib/openrouter.ts` on the server.
+2. **The browser never calls OpenRouter.** All LLM calls go through `src/backend/llm/openrouter.ts` on the server.
 3. **Agents never talk to each other.** Each of the 7 calls is a single, separate request. No multi-turn debate.
 4. **Judge isolation.** A judge prompt contains only: its profile, the charge sheet, the 4 advocate outputs, the judge format. Never another judge's output.
 5. **Never merge verdicts.** No code may compute, display, or store a combined, majority, or average verdict.
@@ -51,10 +54,11 @@ tests/                 Vitest tests
 
 ## Conventions
 
-- Validate request bodies and LLM output with the Zod schemas in `src/lib/validate.ts`. One schema per shape; reuse them.
-- Database writes go through the admin client (`src/lib/supabase/admin.ts`, service role). Reads for the signed-in user may use the server client.
+- Validate request bodies and LLM output with the Zod schemas in `src/shared/validate.ts`. One schema per shape; reuse them.
+- Database writes go through the admin client (`src/backend/database/adminClient.ts`, service role). Reads for the signed-in user may use the server client.
 - Use the agent keys from the spec everywhere: `jon_snow`, `tyrion`, `daenerys`, `grey_worm`, `judge_a`, `judge_b`, `judge_c`.
 - UI text: sentence case, short, no exclamation marks. Error text says what happened and what to do.
+- `src/frontend/` never imports `src/backend/` (lint enforces it); it talks to the server only through `/api`. Back end files start with `import "server-only"` unless they are pure and take their dependencies as parameters.
 - Keep components small. No new dependencies without a line in `docs/decisions.md`.
 
 ## Running locally

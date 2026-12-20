@@ -1,5 +1,5 @@
-import { loadDefaultChargeSheet } from "@/lib/prompts";
-import { ChargeSheetForm } from "./ChargeSheetForm";
+import { loadDefaultChargeSheet } from "@/backend/tribunal/promptFiles";
+import { ChargeSheetForm } from "@/frontend/forms/ChargeSheetForm";
 
 // The default charge sheet comes from prompts/charge-sheet.md. It does
 // not depend on the request, so it is cached into the static shell.

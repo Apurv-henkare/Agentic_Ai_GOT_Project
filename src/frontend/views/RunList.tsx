@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { RunStatus } from "@/types/tribunal";
+import type { RunStatus } from "@/shared/types";
 
 type RunSummary = {
   id: string;

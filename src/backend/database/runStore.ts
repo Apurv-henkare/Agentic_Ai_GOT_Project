@@ -1,8 +1,8 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { RunStore } from "@/lib/tribunal";
-import type { AgentKey } from "@/types/tribunal";
+import type { RunStore } from "@/backend/tribunal/orchestrator";
+import type { AgentKey } from "@/shared/types";
 
 const RAW_LIMIT = 20_000;
 

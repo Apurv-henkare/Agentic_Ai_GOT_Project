@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { SUPABASE_URL, assertPublicEnv } from "@/lib/env";
+import { SUPABASE_URL, assertPublicEnv } from "@/shared/env";
 
 // Supabase client with the service role key. It bypasses Row Level
 // Security, so use it only on the server, and only after the caller's

@@ -1,13 +1,13 @@
 import { after, NextResponse } from "next/server";
-import { getSessionUser, unauthorized } from "@/lib/auth";
-import { aiConfig, callOpenRouter } from "@/lib/openrouter";
-import { loadPromptLibrary } from "@/lib/prompts";
-import { checkRunLimits } from "@/lib/rateLimit";
-import { supabaseRunStore } from "@/lib/runStore";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { runTribunal } from "@/lib/tribunal";
-import { validateChargeSheet } from "@/lib/validate";
-import { AGENT_KEYS, AGENTS, ADVOCATE_KEYS } from "@/types/tribunal";
+import { getSessionUser, unauthorized } from "@/backend/auth/session";
+import { aiConfig, callOpenRouter } from "@/backend/llm/openrouter";
+import { loadPromptLibrary } from "@/backend/tribunal/promptFiles";
+import { checkRunLimits } from "@/backend/auth/rateLimit";
+import { supabaseRunStore } from "@/backend/database/runStore";
+import { createAdminClient } from "@/backend/database/adminClient";
+import { runTribunal } from "@/backend/tribunal/orchestrator";
+import { validateChargeSheet } from "@/shared/validate";
+import { AGENT_KEYS, AGENTS, ADVOCATE_KEYS } from "@/shared/types";
 
 // Two stages of up to 90 s each, plus database writes, run in after().
 export const maxDuration = 300;

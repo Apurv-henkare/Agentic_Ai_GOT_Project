@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { ScalesEmblem } from "@/components/Emblems";
-import { LoginForm } from "./LoginForm";
+import { ScalesEmblem } from "@/frontend/components/Emblems";
+import { LoginForm } from "@/frontend/forms/LoginForm";
 
 export const metadata: Metadata = { title: "Log in · The Tribunal" };
 

@@ -2,9 +2,9 @@ import "server-only";
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { AgentKey, ChargeSheet } from "@/types/tribunal";
-import { AGENTS } from "@/types/tribunal";
-import { parseChargeSheetMarkdown } from "@/lib/promptText";
+import type { AgentKey, ChargeSheet } from "@/shared/types";
+import { AGENTS } from "@/shared/types";
+import { parseChargeSheetMarkdown } from "@/backend/tribunal/promptText";
 
 // Prompt files live in /prompts at the project root. next.config.ts
 // includes them in the server bundle so they exist on Vercel too.

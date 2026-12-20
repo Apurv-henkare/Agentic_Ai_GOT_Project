@@ -2,7 +2,7 @@ import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { SUPABASE_ANON_KEY, SUPABASE_URL, assertPublicEnv } from "@/lib/env";
+import { SUPABASE_ANON_KEY, SUPABASE_URL, assertPublicEnv } from "@/shared/env";
 
 // Supabase client for Route Handlers, acting as the signed-in user.
 // Row Level Security applies to every query made with it.

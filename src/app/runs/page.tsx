@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RunList } from "./RunList";
+import { RunList } from "@/frontend/views/RunList";
 
 export const metadata: Metadata = { title: "My trials · The Tribunal" };
 

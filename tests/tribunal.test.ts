@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { CallModel } from "@/lib/openrouter";
-import type { ChatMessage } from "@/lib/promptText";
-import { parseChargeSheetMarkdown } from "@/lib/promptText";
-import { runTribunal, type RunStore } from "@/lib/tribunal";
-import type { AgentKey } from "@/types/tribunal";
+import type { CallModel } from "@/backend/llm/openrouter";
+import type { ChatMessage } from "@/backend/tribunal/promptText";
+import { parseChargeSheetMarkdown } from "@/backend/tribunal/promptText";
+import { runTribunal, type RunStore } from "@/backend/tribunal/orchestrator";
+import type { AgentKey } from "@/shared/types";
 import { goodAdvocate, goodJudge, library, sheet } from "./fixtures";
 import { readFileSync } from "node:fs";
 

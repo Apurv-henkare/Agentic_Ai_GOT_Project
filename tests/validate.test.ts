@@ -4,7 +4,7 @@ import {
   parseAdvocateOutput,
   parseJudgeOutput,
   validateChargeSheet,
-} from "@/lib/validate";
+} from "@/shared/validate";
 import { goodAdvocate, goodJudge, sheet } from "./fixtures";
 
 const json = (v: unknown) => JSON.stringify(v);

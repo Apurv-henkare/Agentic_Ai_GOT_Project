@@ -79,3 +79,10 @@ Each entry records what was decided, why, and when. Newest last.
 
 **Decision:** The user submits the charge sheet through the text boxes on the home page, pre-filled with the official sheet from the asset pack. Editing is optional. There is no file upload.
 **Why:** The definition of done asks that "the user submits a charge sheet in the agreed format" and does not say how. Fixed text boxes keep the format agreed (the same 8 sections, checked field by field) and avoid file-type and layout errors.
+
+### D15 · 20 Dec 2026 · Folders split into front end, back end and shared
+
+**Decision:** Code is grouped by part of the app, matching the course deck's "web application in one picture" (slide 9): `src/frontend/` (browser), `src/backend/` (server only: tribunal, llm, database, auth), `src/shared/` (types and validation used by both). `src/app/` keeps only Next.js routing and stays thin. Each folder has a README. A lint rule stops the front end from importing the back end.
+**Why:** Asked for by the user so that anyone opening the repository can see at once which code runs where. Next.js keeps front and back end in one project, so the split is made by folders rather than by two separate apps.
+**Replaces:** The default `src/lib`, `src/components`, `src/types` layout from the first build.
+

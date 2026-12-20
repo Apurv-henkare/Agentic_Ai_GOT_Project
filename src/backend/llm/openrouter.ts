@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { ChatMessage } from "@/lib/promptText";
+import type { ChatMessage } from "@/backend/tribunal/promptText";
 
 const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
 export const CALL_TIMEOUT_MS = 90_000;

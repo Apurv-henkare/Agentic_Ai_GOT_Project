@@ -1,6 +1,6 @@
 // Sample answers used ONLY as test data. The app never shows these.
 
-import type { AdvocateOutput, ChargeSheet, JudgeOutput } from "@/types/tribunal";
+import type { AdvocateOutput, ChargeSheet, JudgeOutput } from "@/shared/types";
 
 export const sheet: ChargeSheet = {
   caseId: "TRB-TEST-001",

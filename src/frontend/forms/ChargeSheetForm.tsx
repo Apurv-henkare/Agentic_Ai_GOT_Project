@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import type { FieldErrors } from "@/lib/validate";
-import { validateChargeSheet } from "@/lib/validate";
-import type { ChargeSheet } from "@/types/tribunal";
+import type { FieldErrors } from "@/shared/validate";
+import { validateChargeSheet } from "@/shared/validate";
+import type { ChargeSheet } from "@/shared/types";
 
 type FieldDef = { key: keyof ChargeSheet; label: string; rows?: number };
 

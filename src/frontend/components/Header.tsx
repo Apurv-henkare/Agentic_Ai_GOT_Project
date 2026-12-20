@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ScalesEmblem } from "@/components/Emblems";
-import { createClient } from "@/lib/supabase/client";
+import { ScalesEmblem } from "@/frontend/components/Emblems";
+import { createClient } from "@/frontend/supabaseBrowser";
 
 // Top bar: the court's name, the two places you can go, who is signed
 // in, and leaving. Hidden on the login page.

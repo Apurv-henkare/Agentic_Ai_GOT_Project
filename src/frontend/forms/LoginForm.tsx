@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/frontend/supabaseBrowser";
 
 type Mode = "login" | "signup";
 

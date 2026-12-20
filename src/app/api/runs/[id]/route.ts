@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getSessionUser, unauthorized } from "@/lib/auth";
-import { STALE_RUN_MINUTES } from "@/lib/rateLimit";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getSessionUser, unauthorized } from "@/backend/auth/session";
+import { STALE_RUN_MINUTES } from "@/backend/auth/rateLimit";
+import { createAdminClient } from "@/backend/database/adminClient";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
