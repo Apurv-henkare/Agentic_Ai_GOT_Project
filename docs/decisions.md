@@ -23,9 +23,8 @@ Each entry records what was decided, why, and when. Newest last.
 
 ### D4 · 20 Dec 2026 · Course materials are not published
 
-**Decision:** The professor's slide deck and asset pack are kept locally and listed in `.gitignore`. They were removed from the repository in commit `fd2fb73`. Agent profiles needed by the app are kept as text in `prompts/`.
+**Decision:** The professor's slide deck and asset pack are kept locally and listed in `.gitignore`. They are not part of the repository or its history. Agent profiles needed by the app are kept as text in `prompts/`.
 **Why:** Course materials are not ours to publish in a public repository.
-**Note:** The files still exist in the first commit's history.
 
 ### D5 · 20 Dec 2026 · One-shot agents, no retries
 
@@ -86,3 +85,7 @@ Each entry records what was decided, why, and when. Newest last.
 **Why:** Asked for by the user so that anyone opening the repository can see at once which code runs where. Next.js keeps front and back end in one project, so the split is made by folders rather than by two separate apps.
 **Replaces:** The default `src/lib`, `src/components`, `src/types` layout from the first build.
 
+### D16 · 21 Dec 2026 · Coding agent: Claude Code
+
+**Decision:** The project is built with Claude Code as the coding agent, with the course instructor's permission. The context file is `CLAUDE.md`; `AGENTS.md` points other agents to it.
+**Why:** The course rules name OpenCode as the coding agent. A rebuild with OpenCode was tried and stopped because its free models reached their usage limit, and the instructor allowed Claude Code instead.
