@@ -8,7 +8,7 @@ The Tribunal: a web app that takes a charge sheet (a moral decision to judge), r
 
 ## Stack
 
-- Next.js 16 (App Router) with TypeScript, strict mode. **This Next.js version has breaking changes from older versions.** Before writing Next.js code, read the relevant guide in `node_modules/next/dist/docs/` (see [AGENTS.md](AGENTS.md)). `cacheComponents` is on in `next.config.ts`.
+- Next.js 16 (App Router) with TypeScript, strict mode. **This Next.js version has breaking changes from older versions.** Before writing Next.js code, read the relevant guide in `node_modules/next/dist/docs/` and heed its deprecation notices; APIs, conventions and file names may differ from what you expect. `cacheComponents` is on in `next.config.ts`.
 - Tailwind CSS for styling
 - API routes in `src/app/api/` run on the Node.js runtime by default. Do not add a `runtime`, `dynamic` or `revalidate` export: Cache Components does not support them
 - Zod for validating input and LLM output

@@ -87,5 +87,10 @@ Each entry records what was decided, why, and when. Newest last.
 
 ### D16 · 21 Dec 2026 · Coding agent: Claude Code
 
-**Decision:** The project is built with Claude Code as the coding agent, with the course instructor's permission. The context file is `CLAUDE.md`; `AGENTS.md` points other agents to it.
+**Decision:** The project is built with Claude Code as the coding agent, with the course instructor's permission. The context file is `CLAUDE.md`.
 **Why:** The course rules name OpenCode as the coding agent. A rebuild with OpenCode was tried and stopped because its free models reached their usage limit, and the instructor allowed Claude Code instead.
+
+### D17 · 21 Dec 2026 · One context file: CLAUDE.md
+
+**Decision:** `AGENTS.md` is removed. `CLAUDE.md` is the only context file. `next.config.ts` sets `agentRules: false` and `experimental.agentUpgrade: false`, so `next dev` no longer writes its own `AGENTS.md`. The one useful note from that file (this Next.js version has breaking changes; read `node_modules/next/dist/docs/`) is already in `CLAUDE.md`.
+**Why:** Claude Code reads `CLAUDE.md`. A second file that only pointed to the first one made it less clear which file is the context file.
