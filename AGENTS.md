@@ -1,3 +1,7 @@
+# AGENTS.md
+
+**Read [CLAUDE.md](CLAUDE.md) first.** It is this project's context file for every coding agent: what the app is, the folder map, the 12 hard rules, and the conventions. [SPEC.md](SPEC.md) has the full specification. The block below is added by Next.js.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
