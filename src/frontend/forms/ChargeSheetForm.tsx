@@ -127,7 +127,7 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
       )}
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <button type="submit" disabled={busy || aiReady === false} className="btn-seal text-base">
+        <button type="submit" disabled={busy || aiReady === false} className="btn-seal w-full text-base sm:w-auto">
           {busy ? "Starting…" : "Start the tribunal"}
         </button>
         <span className="italic text-ash">
@@ -140,7 +140,7 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
           type="button"
           onClick={() => setShowDetails((v) => !v)}
           aria-expanded={showDetails}
-          className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left hover:bg-iron-3/40"
+          className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left sm:px-6 hover:bg-iron-3/40"
         >
           <span>
             <span className="text-parchment">Read or change the case details</span>
@@ -154,7 +154,7 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
         </button>
 
         {showDetails && (
-          <div className="flex flex-col gap-5 border-t border-rule px-6 pt-5 pb-6">
+          <div className="flex flex-col gap-5 border-t border-rule px-4 pt-5 pb-6 sm:px-6">
             <div className="grid gap-5 md:grid-cols-3">{SHORT.map(field)}</div>
             {LONG.map(field)}
             <p className="text-[0.95rem] text-ash">

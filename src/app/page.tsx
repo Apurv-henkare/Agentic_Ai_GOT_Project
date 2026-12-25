@@ -1,4 +1,6 @@
 import { loadDefaultChargeSheet } from "@/backend/tribunal/promptFiles";
+import { Cast } from "@/frontend/components/Cast";
+import { Scene } from "@/frontend/components/Scene";
 import { ChargeSheetForm } from "@/frontend/forms/ChargeSheetForm";
 
 // The default charge sheet comes from prompts/charge-sheet.md. It does
@@ -12,9 +14,10 @@ export default async function Home() {
   const sheet = await getDefaultSheet();
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-12">
-      <p className="smallcaps text-gold">Case {sheet.caseId}</p>
-      <h1 className="mt-1 font-display text-3xl leading-snug tracking-wide md:text-4xl">
+    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <Scene className="sheet h-32 w-full sm:h-44 lg:h-52" />
+      <p className="smallcaps mt-6 text-gold">Case {sheet.caseId}</p>
+      <h1 className="mt-1 torchlit font-display text-2xl leading-snug tracking-wide sm:text-3xl md:text-4xl">
         Was Jon Snow right to kill Daenerys?
       </h1>
       <ol className="mt-5 space-y-1.5 text-lg text-parchment-dim">
@@ -34,6 +37,10 @@ export default async function Home() {
 
       <div className="mt-8">
         <ChargeSheetForm initial={sheet} />
+      </div>
+
+      <div className="mt-10">
+        <Cast />
       </div>
     </main>
   );
