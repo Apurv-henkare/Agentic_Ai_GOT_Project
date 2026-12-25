@@ -105,3 +105,8 @@ Each entry records what was decided, why, and when. Newest last.
 
 **Decision:** Both format files in `prompts/formats/` end with a "Writing style" section: everyday words, short sentences, and a target length in words for each field. It goes to all 4 advocates and all 3 judges. The profiles, the charge sheet and the required keys and rules are unchanged. The length is a request to the model, not a check: a longer answer is still valid.
 **Why:** The first real run worked, but the 7 answers added up to about 4,100 words in heavy language, which was too much to read and compare.
+
+### D20 · 25 Dec 2026 · Long parts of each answer open with Read more
+
+**Decision:** A judge's card shows the verdict and main rule; a lawyer's card shows the position. The rest opens with **Read more** on that card. Nothing is shortened or removed, and a failure reason is never folded away. SPEC 12.2 and 12.3 are updated.
+**Why:** The user found the page too long. Folding lets a reader compare the 3 verdicts and 4 positions first, then open what they want.
