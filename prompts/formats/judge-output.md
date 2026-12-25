@@ -25,3 +25,10 @@ Rules that are checked automatically:
 - `verdict` is exactly `"JUSTIFIED"` or `"NOT JUSTIFIED"`, in capitals, and nothing else.
 - `reasons` has at least 2 items.
 - No field may be empty.
+
+## Writing style
+
+- Write the way you would explain it out loud to a 14-year-old. Use everyday words and sentences of 15 words or fewer.
+- Avoid textbook words. For example, say "a rule that would be fair if everyone followed it" instead of "a universalizable maxim", and "right away" instead of "imminent".
+- Aim for these lengths: `mainPrinciple` 25 words; two or three reasons of 35 words each; objection, answer and doubt 35 words each.
+- Plain does not mean weak. Keep your real reasoning, stay in your role, and stay accurate about the facts.

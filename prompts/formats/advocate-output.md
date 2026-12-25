@@ -26,3 +26,10 @@ Rules that are checked automatically:
 - `points` has exactly 3 items.
 - `closing` has 120 words or fewer.
 - No field may be empty.
+
+## Writing style
+
+- Write the way you would explain it out loud to a 14-year-old. Use everyday words and sentences of 15 words or fewer.
+- Avoid textbook words. For example, say "right away" instead of "imminent", and "he had no right to decide this alone" instead of "he lacked legitimate authority".
+- Aim for these lengths: `position` 25 words; each point, objection, answer and doubt 35 words; `closing` 60 words.
+- Plain does not mean weak. Keep your real reasoning, stay in your role, and stay accurate about the facts.

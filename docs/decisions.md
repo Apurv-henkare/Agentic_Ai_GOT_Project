@@ -100,3 +100,8 @@ Each entry records what was decided, why, and when. Newest last.
 **Decision:** The pages get a drawn night scene, falling snow and embers, torchlight on titles, an emblem for each of the 7 roles, a glow on the card of an agent that is working, and a wax-seal stamp when a verdict arrives. Everything is CSS and small inline SVG, with no new package and no image files. The layout is tuned for phone, tablet and laptop. Movement is off for people whose device asks for reduced motion.
 **Why:** The user asked for a stronger Game of Thrones feeling, and for the app to stay fast and responsive.
 **Rejected:** Character pictures from the internet. Photos and artwork from the show are copyrighted, and the app and repository are public (see D12).
+
+### D19 · 25 Dec 2026 · Agents answer in short, plain English
+
+**Decision:** Both format files in `prompts/formats/` end with a "Writing style" section: everyday words, short sentences, and a target length in words for each field. It goes to all 4 advocates and all 3 judges. The profiles, the charge sheet and the required keys and rules are unchanged. The length is a request to the model, not a check: a longer answer is still valid.
+**Why:** The first real run worked, but the 7 answers added up to about 4,100 words in heavy language, which was too much to read and compare.
