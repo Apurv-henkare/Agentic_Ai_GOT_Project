@@ -110,3 +110,9 @@ Each entry records what was decided, why, and when. Newest last.
 
 **Decision:** A judge's card shows the verdict and main rule; a lawyer's card shows the position. The rest opens with **Read more** on that card. Nothing is shortened or removed, and a failure reason is never folded away. SPEC 12.2 and 12.3 are updated.
 **Why:** The user found the page too long. Folding lets a reader compare the 3 verdicts and 4 positions first, then open what they want.
+
+### D21 · 25 Dec 2026 · Read more opens a book
+
+**Decision:** **Read more** opens the answer as a book with one short part per page (each reason or point, the best argument against with its reply, the doubt, and the closing). Pages turn with Back and Next, the arrow keys or a swipe. It is a native `<dialog>` with no new package. All the text is still there.
+**Why:** The user found the opened card unpleasant to read, because the whole answer appeared at once in a narrow column.
+**Replaces:** The fold-out part of D20. What each card shows first is unchanged.

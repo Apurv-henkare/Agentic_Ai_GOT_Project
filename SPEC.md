@@ -265,12 +265,13 @@ Row Level Security is on for both tables. `select` is allowed when the run belon
 1. **First:** run status line (Running / Completed / Partly failed / Failed) and the case question.
 2. **Next:** the 3 verdict columns, side by side on wide screens, stacked on narrow screens, always in the order A, B, C. Each column shows the judge name and lens, the verdict word large, then main principle. Reasons, strongest objection and doubt open with **Read more**.
 3. **Then:** the 4 advocate arguments, defence on the left, prosecution on the right. Each card shows the position; the points, strongest point against, doubt and closing open with **Read more**.
+   **Read more** opens the answer as a book: one part per page, turned with Back and Next, the arrow keys or a swipe.
 4. **Last:** run details (model, time started, time finished).
 5. A fixed line under the verdicts: "These verdicts are separate. They are not combined. The judgment is yours."
 
 ### 12.3 Interaction model
 
-The user can only: fill the charge sheet, start a run, open a past run, start a new run, open or close **Read more** on a card, log in, sign up, log out. No other controls.
+The user can only: fill the charge sheet, start a run, open a past run, start a new run, open **Read more** on a card and turn its pages, log in, sign up, log out. No other controls.
 
 ### 12.4 Feedback
 
