@@ -283,20 +283,22 @@ function VerdictCard({ agent, output }: { agent: JudgeKey; output: OutputRow | u
             {content.verdict}
           </p>
           <Block title="Main rule used">{content.mainPrinciple}</Block>
-          <Block title="Reasons">
-            <ol className="ml-5 list-decimal space-y-1.5">
-              {content.reasons.map((r, i) => (
-                <li key={i}>{r}</li>
-              ))}
-            </ol>
-          </Block>
-          <Block title="Best argument against, and the reply">
-            <p>{content.strongestObjection.objection}</p>
-            <p className="mt-1.5 border-l border-gold/50 pl-3 text-parchment-dim">
-              {content.strongestObjection.answer}
-            </p>
-          </Block>
-          <Block title="What could change the answer">{content.doubt}</Block>
+          <ReadMore about={info.name}>
+            <Block title="Reasons">
+              <ol className="ml-5 list-decimal space-y-1.5">
+                {content.reasons.map((r, i) => (
+                  <li key={i}>{r}</li>
+                ))}
+              </ol>
+            </Block>
+            <Block title="Best argument against, and the reply">
+              <p>{content.strongestObjection.objection}</p>
+              <p className="mt-1.5 border-l border-gold/50 pl-3 text-parchment-dim">
+                {content.strongestObjection.answer}
+              </p>
+            </Block>
+            <Block title="What could change the answer">{content.doubt}</Block>
+          </ReadMore>
         </div>
       ) : output && (output.status === "failed" || output.status === "skipped") ? (
         <FailureBody output={output} />
@@ -331,23 +333,25 @@ function AdvocateCard({ agent, output }: { agent: AdvocateKey; output: OutputRow
       {content ? (
         <div className="rise flex flex-col gap-4">
           <p className="text-lg leading-relaxed">{content.position}</p>
-          <Block title="Main points">
-            <ol className="ml-5 list-decimal space-y-1.5">
-              {content.points.map((p, i) => (
-                <li key={i}>{p}</li>
-              ))}
-            </ol>
-          </Block>
-          <Block title="Best argument against, and the reply">
-            <p>{content.strongestPointAgainst.objection}</p>
-            <p className="mt-1.5 border-l border-gold/50 pl-3 text-parchment-dim">
-              {content.strongestPointAgainst.answer}
-            </p>
-          </Block>
-          <Block title="What they are unsure about">{content.doubt}</Block>
-          <blockquote className="border-l-2 border-gold/60 pl-4 italic text-parchment-dim">
-            {content.closing}
-          </blockquote>
+          <ReadMore about={info.name}>
+            <Block title="Main points">
+              <ol className="ml-5 list-decimal space-y-1.5">
+                {content.points.map((p, i) => (
+                  <li key={i}>{p}</li>
+                ))}
+              </ol>
+            </Block>
+            <Block title="Best argument against, and the reply">
+              <p>{content.strongestPointAgainst.objection}</p>
+              <p className="mt-1.5 border-l border-gold/50 pl-3 text-parchment-dim">
+                {content.strongestPointAgainst.answer}
+              </p>
+            </Block>
+            <Block title="What they are unsure about">{content.doubt}</Block>
+            <blockquote className="border-l-2 border-gold/60 pl-4 italic text-parchment-dim">
+              {content.closing}
+            </blockquote>
+          </ReadMore>
         </div>
       ) : output && (output.status === "failed" || output.status === "skipped") ? (
         <FailureBody output={output} />
@@ -355,6 +359,21 @@ function AdvocateCard({ agent, output }: { agent: AdvocateKey; output: OutputRow
         <Waiting output={output} />
       )}
     </section>
+  );
+}
+
+// The long part of an answer, folded. A native <details>, so it works
+// with the keyboard and screen readers without extra code.
+function ReadMore({ about, children }: { about: string; children: React.ReactNode }) {
+  return (
+    <details className="group">
+      <summary className="smallcaps w-fit cursor-pointer list-none py-1 text-gold-bright underline decoration-rule underline-offset-4 hover:decoration-gold [&::-webkit-details-marker]:hidden">
+        <span className="group-open:hidden">Read more ▾</span>
+        <span className="hidden group-open:inline">Read less ▴</span>
+        <span className="sr-only"> from {about}</span>
+      </summary>
+      <div className="rise mt-3 flex flex-col gap-4">{children}</div>
+    </details>
   );
 }
 
