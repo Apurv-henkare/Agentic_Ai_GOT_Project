@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CrownEmblem, Seal, SwordEmblem } from "@/frontend/components/Emblems";
+import { AgentEmblem, FlameEmblem, Seal, SwordEmblem } from "@/frontend/components/Emblems";
 import type {
   AdvocateKey,
   AdvocateOutput,
@@ -101,7 +101,7 @@ export function RunView({ id }: { id: string }) {
       <StatusLine run={run} />
 
       <section aria-labelledby="verdicts">
-        <div className="mb-4 flex items-baseline justify-between gap-4">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
           <h2 id="verdicts" className="font-display text-xl tracking-wider text-gold-bright">
             What the judges decided
           </h2>
@@ -210,7 +210,7 @@ function SideTitle({ side }: { side: "Defence" | "Prosecution" }) {
   const defence = side === "Defence";
   return (
     <p className={`flex items-center gap-2 smallcaps ${defence ? "text-steel-bright" : "text-blood-bright"}`}>
-      {defence ? <SwordEmblem className="h-5 w-5" /> : <CrownEmblem className="h-5 w-5" />}
+      {defence ? <SwordEmblem className="h-5 w-5" /> : <FlameEmblem className="h-5 w-5" />}
       {defence ? "Defence (for Jon)" : "Prosecution (against Jon)"}
     </p>
   );
@@ -258,11 +258,17 @@ function VerdictCard({ agent, output }: { agent: JudgeKey; output: OutputRow | u
   return (
     <section
       aria-label={info.name}
-      className={`sheet flex flex-col gap-4 p-6 ${failed ? "border-blood-bright/60" : ""}`}
+      className={`sheet flex min-w-0 flex-col gap-4 p-5 sm:p-6 ${failed ? "border-blood-bright/60" : ""} ${output?.status === "running" ? "speaking" : ""}`}
     >
       <div className="flex items-center gap-3">
-        <Seal letter={letter} tone={content ? (notJustified ? "blood" : "steel") : "ash"} />
-        <div className="flex-1">
+        {/* The key restarts the stamp when the verdict arrives. */}
+        <Seal
+          key={content ? "stamped" : "blank"}
+          letter={letter}
+          tone={content ? (notJustified ? "blood" : "steel") : "ash"}
+          className={content ? "stamp" : ""}
+        />
+        <div className="min-w-0 flex-1">
           <h3 className="font-display tracking-wide">{info.name}</h3>
           <p className="text-sm italic text-ash">{info.epithet}</p>
         </div>
@@ -270,7 +276,7 @@ function VerdictCard({ agent, output }: { agent: JudgeKey; output: OutputRow | u
       </div>
 
       {content ? (
-        <>
+        <div className="rise flex flex-col gap-4">
           <p
             className={`font-display text-2xl tracking-[0.08em] ${notJustified ? "text-blood-bright" : "text-steel-bright"}`}
           >
@@ -291,7 +297,7 @@ function VerdictCard({ agent, output }: { agent: JudgeKey; output: OutputRow | u
             </p>
           </Block>
           <Block title="What could change the answer">{content.doubt}</Block>
-        </>
+        </div>
       ) : output && (output.status === "failed" || output.status === "skipped") ? (
         <FailureBody output={output} />
       ) : (
@@ -308,10 +314,14 @@ function AdvocateCard({ agent, output }: { agent: AdvocateKey; output: OutputRow
   return (
     <section
       aria-label={info.name}
-      className={`sheet flex flex-col gap-4 border-t-2 p-6 ${defence ? "border-t-steel/70" : "border-t-blood/80"}`}
+      className={`sheet flex flex-col min-w-0 gap-4 border-t-2 p-5 sm:p-6 ${defence ? "border-t-steel/70" : "border-t-blood/80"} ${output?.status === "running" ? "speaking" : ""}`}
     >
-      <div className="flex items-baseline justify-between gap-3">
-        <div>
+      <div className="flex items-center gap-3">
+        <AgentEmblem
+          agent={agent}
+          className={`h-10 w-10 shrink-0 ${defence ? "text-steel-bright" : "text-blood-bright"}`}
+        />
+        <div className="min-w-0 flex-1">
           <h3 className="font-display text-lg tracking-wide">{info.name}</h3>
           <p className="text-sm italic text-ash">{info.epithet}</p>
         </div>
@@ -319,7 +329,7 @@ function AdvocateCard({ agent, output }: { agent: AdvocateKey; output: OutputRow
       </div>
 
       {content ? (
-        <>
+        <div className="rise flex flex-col gap-4">
           <p className="text-lg leading-relaxed">{content.position}</p>
           <Block title="Main points">
             <ol className="ml-5 list-decimal space-y-1.5">
@@ -338,7 +348,7 @@ function AdvocateCard({ agent, output }: { agent: AdvocateKey; output: OutputRow
           <blockquote className="border-l-2 border-gold/60 pl-4 italic text-parchment-dim">
             {content.closing}
           </blockquote>
-        </>
+        </div>
       ) : output && (output.status === "failed" || output.status === "skipped") ? (
         <FailureBody output={output} />
       ) : (

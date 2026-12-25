@@ -41,12 +41,12 @@ export function Header() {
 
   return (
     <header className="border-b border-rule/70 bg-iron/80">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-3">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2 text-parchment">
           <ScalesEmblem className="h-6 w-6 text-gold" />
           <span className="font-display text-lg tracking-[0.12em]">THE TRIBUNAL</span>
         </Link>
-        <nav className="flex items-center gap-5 text-[0.95rem]">
+        <nav className="flex items-center gap-4 text-[0.95rem] sm:gap-5">
           {link("/", "New trial")}
           {link("/runs", "My trials")}
           <span className="hidden h-4 w-px bg-rule sm:block" />

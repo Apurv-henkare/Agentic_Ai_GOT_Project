@@ -125,9 +125,174 @@ textarea {
   cursor: not-allowed;
 }
 
+/* Snow and embers behind the page (Backdrop.tsx). Hidden unless motion is
+   welcome, so nothing sits frozen on the screen. */
+.backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.snowflake,
+.ember {
+  position: absolute;
+  border-radius: 50%;
+}
+.snowflake {
+  top: -2%;
+  background: #dfe6ea;
+}
+.ember {
+  bottom: -2%;
+  background: #e08a3c;
+}
+
+.wings {
+  transform: translate(560px, 46px) scale(0.7);
+}
+
+/* A card whose agent is working right now. */
+.speaking {
+  border-color: var(--gold);
+}
+
+.cast-member svg {
+  transition: transform 200ms;
+}
+.cast-member:hover svg {
+  transform: translateY(-3px) scale(1.08);
+}
+
+/* Movement only for people who have not asked for less of it. Only
+   transform and opacity move, except the title glow. */
 @media (prefers-reduced-motion: no-preference) {
   .candle {
     animation: candle 2.4s ease-in-out infinite;
+  }
+  .backdrop {
+    display: block;
+  }
+  .snowflake {
+    animation: snowfall linear infinite;
+  }
+  .ember {
+    animation: ember linear infinite;
+  }
+  .torch-flame {
+    transform-origin: 0 7px;
+    animation: flame 1.3s ease-in-out infinite;
+  }
+  .torch-glow {
+    animation: candle 2.1s ease-in-out infinite;
+  }
+  .wings {
+    animation: glide 38s linear infinite;
+  }
+  .torchlit {
+    animation: torchlight 3.2s ease-in-out infinite;
+  }
+  .rise {
+    animation: rise 600ms ease-out both;
+  }
+  .stamp {
+    animation: stamp 520ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  }
+  .speaking {
+    position: relative;
+  }
+  .speaking::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    box-shadow: 0 0 22px rgba(212, 168, 92, 0.45);
+    animation: candle 1.8s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cast-member svg {
+    transition: none;
+  }
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate3d(var(--drift), 104vh, 0);
+    opacity: 0;
+  }
+}
+@keyframes ember {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(var(--drift), -60vh, 0);
+    opacity: 0;
+  }
+}
+@keyframes flame {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: scale(0.88, 1.16);
+  }
+  70% {
+    transform: scale(1.08, 0.92);
+  }
+}
+@keyframes glide {
+  from {
+    transform: translate(-60px, 62px) scale(0.6);
+  }
+  to {
+    transform: translate(860px, 24px) scale(0.75);
+  }
+}
+@keyframes torchlight {
+  0%,
+  100% {
+    text-shadow: 0 0 14px rgba(212, 168, 92, 0.25);
+  }
+  45% {
+    text-shadow: 0 0 26px rgba(212, 168, 92, 0.5);
+  }
+  60% {
+    text-shadow: 0 0 18px rgba(212, 168, 92, 0.32);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(-18deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.92) rotate(3deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
   }
 }
 @keyframes candle {

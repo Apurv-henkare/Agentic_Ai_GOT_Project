@@ -94,3 +94,9 @@ Each entry records what was decided, why, and when. Newest last.
 
 **Decision:** `AGENTS.md` is removed. `CLAUDE.md` is the only context file. `next.config.ts` sets `agentRules: false` and `experimental.agentUpgrade: false`, so `next dev` no longer writes its own `AGENTS.md`. The one useful note from that file (this Next.js version has breaking changes; read `node_modules/next/dist/docs/`) is already in `CLAUDE.md`.
 **Why:** Claude Code reads `CLAUDE.md`. A second file that only pointed to the first one made it less clear which file is the context file.
+
+### D18 · 25 Dec 2026 · Animated look with original art
+
+**Decision:** The pages get a drawn night scene, falling snow and embers, torchlight on titles, an emblem for each of the 7 roles, a glow on the card of an agent that is working, and a wax-seal stamp when a verdict arrives. Everything is CSS and small inline SVG, with no new package and no image files. The layout is tuned for phone, tablet and laptop. Movement is off for people whose device asks for reduced motion.
+**Why:** The user asked for a stronger Game of Thrones feeling, and for the app to stay fast and responsive.
+**Rejected:** Character pictures from the internet. Photos and artwork from the show are copyrighted, and the app and repository are public (see D12).

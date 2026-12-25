@@ -3,7 +3,10 @@
 | Path | What it is |
 |---|---|
 | `components/Header.tsx` | Top bar: links, signed-in email, log out |
-| `components/Emblems.tsx` | Original SVG emblems: scales, sword, crown, wax seals |
+| `components/Emblems.tsx` | Original SVG emblems: one for each of the 7 roles, the scales, the wax seals |
+| `components/Cast.tsx` | Who takes part: the 4 lawyers and 3 judges with their emblems |
+| `components/Scene.tsx` | The night scene on the home and login pages |
+| `components/Backdrop.tsx` | Falling snow and embers behind every page |
 | `forms/LoginForm.tsx` | Log in and create account |
 | `forms/ChargeSheetForm.tsx` | The charge sheet (pre-filled) and the "Start the tribunal" button |
 | `views/RunView.tsx` | One trial: live progress, 3 verdicts side by side, 4 arguments |
