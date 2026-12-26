@@ -18,7 +18,7 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
 | 8 | User A cannot see user B's runs | ✅ Code and database rules passed · ⏳ two-account test pending |
 | 9 | The rate limit works | ✅ Code reviewed · ⏳ live test pending (needs the key) |
 | 10 | No secret is in the repository or the browser | ✅ Passed |
-| 11 | Both versions run in the same app | ✅ Unit tests and real LLM runs passed · ⏳ one completed run of each version in the app pending |
+| 11 | Both versions run in the same app | ✅ Passed, with a completed run of each version in the app |
 
 ## Details
 
@@ -122,7 +122,12 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
 - **How often answers are invalid:** 64 more single calls with the Tyrion prompt gave 63 valid answers. OpenRouter's JSON mode was tried in 44 of them and did not clearly help, so it is not used.
 - **After sending the answer shape (decision D23):** 30 of 30 single calls to `claude-haiku-5.5` were valid, and 3 of 3 full runs completed (version 1 once, version 2 twice).
 - **Migration `002_versions.sql`:** applied on 26 Dec 2026. The older run is kept, marked version 1, with an LLM on all 7 outputs.
-- **Pending:** one completed run of each version through the app.
+- **Through the app (26 Dec 2026):** version 1 completed with 1 LLM on all 7 outputs; version 2 completed with 7 different LLMs. Read back from the database.
+
+## Trying the other version (27 Dec 2026)
+
+- **How:** a temporary page with test data (deleted, never committed) at 1366 px and 375 px wide.
+- **Result:** the suggestion appears only after a trial ends. After version 1 its button sent version 2. With a trial of each version it listed both sets of verdicts, one row per judge and no total. A failed trial offered the same version again. Nothing scrolled sideways at 375 px.
 
 ## Other checks run
 

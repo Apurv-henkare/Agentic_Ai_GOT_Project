@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Book, type BookPage } from "@/frontend/components/Book";
 import { AgentEmblem, FlameEmblem, Seal, SwordEmblem } from "@/frontend/components/Emblems";
+import { WhatNext } from "@/frontend/views/WhatNext";
 import type {
   AdvocateKey,
   AdvocateOutput,
@@ -108,6 +108,8 @@ export function RunView({ id }: { id: string }) {
           These verdicts are separate. They are not combined. The judgment is yours.
         </p>
       </section>
+
+      {run.status !== "running" && <WhatNext key={run.id} run={run} />}
 
       <div className="ornament text-xs" aria-hidden>
         ◆
@@ -286,7 +288,11 @@ function VerdictCard({ agent, output }: { agent: JudgeKey; output: OutputRow | u
             {content.verdict}
           </p>
           <Block title="Main rule used">{content.mainPrinciple}</Block>
-          <Book title={info.name} subtitle={info.epithet} pages={judgePages(content)} />
+          <ReadMore name={info.name}>
+            <NumberedBlock title="Reasons" items={content.reasons} />
+            <ReplyBlock {...content.strongestObjection} />
+            <Block title="What could change the answer">{content.doubt}</Block>
+          </ReadMore>
         </div>
       ) : output && (output.status === "failed" || output.status === "skipped") ? (
         <FailureBody output={output} />
@@ -322,7 +328,14 @@ function AdvocateCard({ agent, output }: { agent: AdvocateKey; output: OutputRow
       {content ? (
         <div className="rise flex flex-col gap-4">
           <p className="text-lg leading-relaxed">{content.position}</p>
-          <Book title={info.name} subtitle={info.epithet} pages={advocatePages(content)} />
+          <ReadMore name={info.name}>
+            <NumberedBlock title="Main points" items={content.points} />
+            <ReplyBlock {...content.strongestPointAgainst} />
+            <Block title="What they are unsure about">{content.doubt}</Block>
+            <Block title="Closing words">
+              <em>{content.closing}</em>
+            </Block>
+          </ReadMore>
         </div>
       ) : output && (output.status === "failed" || output.status === "skipped") ? (
         <FailureBody output={output} />
@@ -333,33 +346,42 @@ function AdvocateCard({ agent, output }: { agent: AdvocateKey; output: OutputRow
   );
 }
 
-function Reply({ objection, answer }: { objection: string; answer: string }) {
+// The long part of an answer, folded. A native <details>, so it works
+// with the keyboard and needs no state.
+function ReadMore({ name, children }: { name: string; children: React.ReactNode }) {
   return (
-    <>
-      <p>{objection}</p>
-      <p className="mt-4 border-l-2 border-blood/60 pl-4">
-        <strong className="font-semibold">Reply:</strong> {answer}
-      </p>
-    </>
+    <details className="group">
+      <summary className="smallcaps w-fit cursor-pointer list-none py-1 text-gold-bright underline decoration-rule underline-offset-4 hover:decoration-gold [&::-webkit-details-marker]:hidden">
+        <span className="group-open:hidden">Read more ▾</span>
+        <span className="hidden group-open:inline">Read less ▴</span>
+        <span className="sr-only"> from {name}</span>
+      </summary>
+      <div className="mt-3 flex flex-col gap-4">{children}</div>
+    </details>
   );
 }
 
-// The answers as book pages, one short part on each.
-function judgePages(c: JudgeOutput): BookPage[] {
-  return [
-    ...c.reasons.map((r, i) => ({ title: `Reason ${i + 1} of ${c.reasons.length}`, body: r })),
-    { title: "Best argument against, and the reply", body: <Reply {...c.strongestObjection} /> },
-    { title: "What could change the answer", body: c.doubt },
-  ];
+function NumberedBlock({ title, items }: { title: string; items: string[] }) {
+  return (
+    <Block title={title}>
+      <ol className="flex list-decimal flex-col gap-2 pl-5 marker:text-gold">
+        {items.map((item, i) => (
+          <li key={i}>{item}</li>
+        ))}
+      </ol>
+    </Block>
+  );
 }
 
-function advocatePages(c: AdvocateOutput): BookPage[] {
-  return [
-    ...c.points.map((p, i) => ({ title: `Point ${i + 1} of ${c.points.length}`, body: p })),
-    { title: "Best argument against, and the reply", body: <Reply {...c.strongestPointAgainst} /> },
-    { title: "What they are unsure about", body: c.doubt },
-    { title: "Closing words", body: <em>{c.closing}</em> },
-  ];
+function ReplyBlock({ objection, answer }: { objection: string; answer: string }) {
+  return (
+    <Block title="Best argument against, and the reply">
+      <p>{objection}</p>
+      <p className="mt-2 border-l-2 border-rule pl-3">
+        <strong className="font-semibold">Reply:</strong> {answer}
+      </p>
+    </Block>
+  );
 }
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {

@@ -128,3 +128,9 @@ Each entry records what was decided, why, and when. Newest last.
 
 **Decision:** Each call sends its answer shape as a JSON schema (structured output), the same way in both versions. There are still no retries, and the Zod checks are unchanged: they decide whether an answer is valid.
 **Why:** A version 1 trial failed in the app. `claude-haiku-5.5`, as Grey Worm, closed its answer after 3 points and left out the last three parts. An earlier test run failed on the same LLM. With the shape sent, the same prompt gave 30 valid answers out of 30.
+
+### D24 · 27 Dec 2026 · A normal website, with a suggestion to try the other version
+
+**Decision:** The site stays a normal website with cards. **Read more** opens in place again, and the pop-up book is gone. When a trial ends, a box under the verdicts offers the same case in the other version, or lists both sets of verdicts, one row per judge and never totalled.
+**Why:** The user tried the whole site as an open book, on the branch `feature/book-site`, and decided the idea was bad. That branch is kept as a record and is not merged; its own D24 to D26 apply only there. They had also noticed that nothing told a reader to try the other version.
+**Replaces:** D21. Read more works as in D20.

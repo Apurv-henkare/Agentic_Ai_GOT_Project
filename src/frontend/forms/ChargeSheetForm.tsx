@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { startRun } from "@/frontend/startRun";
 import type { FieldErrors } from "@/shared/validate";
 import { validateChargeSheet } from "@/shared/validate";
 import type { ChargeSheet, TribunalVersion } from "@/shared/types";
@@ -67,33 +68,16 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
     }
 
     setStarting(version);
-    try {
-      const res = await fetch("/api/runs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chargeSheet: check.value, version }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        runId?: string;
-        error?: string;
-        fieldErrors?: FieldErrors;
-      };
-      if (res.ok && data.runId) {
-        router.push(`/runs/${data.runId}`);
-        return;
-      }
-      if (data.fieldErrors) {
-        setErrors(data.fieldErrors);
-        setShowDetails(true);
-      }
-      if (res.status === 401) {
-        setFormError("You've been logged out. Log in again to start.");
-      } else {
-        setFormError(data.error ?? `Something went wrong (${res.status}). Try again.`);
-      }
-    } catch {
-      setFormError("Couldn't reach the server. Check your internet and try again.");
+    const result = await startRun(check.value, version);
+    if (result.ok) {
+      router.push(`/runs/${result.runId}`);
+      return;
     }
+    if (result.fieldErrors) {
+      setErrors(result.fieldErrors);
+      setShowDetails(true);
+    }
+    setFormError(result.message);
     setStarting(null);
   }
 
