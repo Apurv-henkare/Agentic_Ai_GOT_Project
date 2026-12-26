@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { RunStatus } from "@/shared/types";
+import type { RunStatus, TribunalVersion } from "@/shared/types";
+import { VERSION_INFO } from "@/shared/types";
 
 type RunSummary = {
   id: string;
   caseId: string;
+  version: TribunalVersion;
   status: RunStatus;
   createdAt: string;
   verdicts: { judge: string; status: string; verdict: string | null }[];
@@ -64,6 +66,7 @@ export function RunList() {
                 {new Date(run.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
               </span>
               <span className="flex flex-wrap gap-x-4 gap-y-1">
+                <span className="smallcaps text-gold">{VERSION_INFO[run.version].name}</span>
                 <span className="smallcaps text-parchment-dim">{run.caseId}</span>
                 {run.verdicts.map((v) => (
                   <span key={v.judge} className="text-[0.95rem]">

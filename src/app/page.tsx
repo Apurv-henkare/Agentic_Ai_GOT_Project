@@ -26,8 +26,8 @@ export default async function Home() {
           write or upload anything.
         </li>
         <li>
-          <span className="text-gold">2.</span> Press <span className="text-parchment">Start the tribunal</span>.
-          Four lawyers argue, two for Jon and two against.
+          <span className="text-gold">2.</span> Pick <span className="text-parchment">version 1</span> or{" "}
+          <span className="text-parchment">version 2</span>. Four lawyers argue, two for Jon and two against.
         </li>
         <li>
           <span className="text-gold">3.</span> Three judges each decide on their own. You see all three

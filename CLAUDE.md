@@ -4,7 +4,7 @@ Read this before changing anything. The full rules are in [SPEC.md](SPEC.md). If
 
 ## What this project is
 
-The Tribunal: a web app that takes a charge sheet (a moral decision to judge), runs 4 LLM advocates (2 defence, 2 prosecution) and then 3 LLM judges (Kant, Mill, Arendt lenses), and shows the 3 verdicts side by side. First case: TRB-JS-001, Jon Snow and Daenerys. Course project for Agentic Software Engineering at Plaksha University.
+The Tribunal: a web app that takes a charge sheet (a moral decision to judge), runs 4 LLM advocates (2 defence, 2 prosecution) and then 3 LLM judges (Kant, Mill, Arendt lenses), and shows the 3 verdicts side by side. It has two versions: one LLM for all 7, or 7 different LLMs. First case: TRB-JS-001, Jon Snow and Daenerys. Course project for Agentic Software Engineering at Plaksha University.
 
 ## Stack
 
@@ -30,8 +30,9 @@ src/app/api/           POST+GET /api/runs, GET /api/runs/[id], GET /api/status
 src/frontend/          BROWSER: components/ (Header, Emblems, Book, Cast, Scene,
                        Backdrop),
                        forms/ (LoginForm, ChargeSheetForm), views/ (RunView, RunList), supabaseBrowser.ts
-src/backend/           SERVER ONLY: tribunal/ (orchestrator, promptText, promptFiles),
-                       llm/openrouter.ts, database/ (adminClient, serverClient, runStore),
+src/backend/           SERVER ONLY: tribunal/ (orchestrator, promptText, promptFiles,
+                       answerShapes),
+                       llm/ (openrouter, models), database/ (adminClient, serverClient, runStore),
                        auth/ (session, rateLimit)
 src/shared/            used by both: types.ts, validate.ts (Zod), env.ts (public values)
 src/proxy.ts           refreshes the Supabase session, redirects logged-out visitors to /login (Next.js 16 renamed middleware to proxy)
@@ -50,7 +51,7 @@ tests/                 Vitest tests
 8. **Never trust the client for identity.** Take `user_id` from the verified session only.
 9. **Another user's run is `404`.** Filter every run query by `user_id`. Keep RLS enabled; never add policies that let users write.
 10. **Prompts come from files.** Agent profiles live in `prompts/` and come from the course asset pack. Do not invent profile content or case facts in code.
-11. **Same model for all 7 calls**, from `OPENROUTER_MODEL`.
+11. **Two versions, and only the LLMs differ.** Version 1 uses `OPENROUTER_MODEL` for all 7 calls. Version 2 uses the 7 different LLMs in `src/backend/llm/models.ts`; no two may be the same. Prompts, protocol, checks and call settings are shared: outside `models.ts`, the back end only checks and stores the version, it never behaves differently because of it.
 12. **No mock or fake answers in the app.** Missing AI configuration is a clear `503`, never a made-up result.
 
 ## Conventions

@@ -1,12 +1,13 @@
 import { after, NextResponse } from "next/server";
 import { getSessionUser, unauthorized } from "@/backend/auth/session";
 import { aiConfig, callOpenRouter } from "@/backend/llm/openrouter";
+import { modelsFor } from "@/backend/llm/models";
 import { loadPromptLibrary } from "@/backend/tribunal/promptFiles";
 import { checkRunLimits } from "@/backend/auth/rateLimit";
 import { supabaseRunStore } from "@/backend/database/runStore";
 import { createAdminClient } from "@/backend/database/adminClient";
 import { runTribunal } from "@/backend/tribunal/orchestrator";
-import { validateChargeSheet } from "@/shared/validate";
+import { isVersion, validateChargeSheet } from "@/shared/validate";
 import { AGENT_KEYS, AGENTS, ADVOCATE_KEYS } from "@/shared/types";
 
 // Two stages of up to 90 s each, plus database writes, run in after().
@@ -28,7 +29,12 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "The request was not valid JSON." }, { status: 400 });
   }
-  const sheet = validateChargeSheet((body as { chargeSheet?: unknown } | null)?.chargeSheet);
+  const input = (body ?? {}) as { chargeSheet?: unknown; version?: unknown };
+  const version = input.version;
+  if (!isVersion(version)) {
+    return NextResponse.json({ error: "Choose version 1 or version 2." }, { status: 400 });
+  }
+  const sheet = validateChargeSheet(input.chargeSheet);
   if (!sheet.ok) {
     return NextResponse.json(
       { error: "Some fields of the charge sheet need fixing.", fieldErrors: sheet.errors },
@@ -41,6 +47,7 @@ export async function POST(request: Request) {
   if (!limits.ok) return NextResponse.json({ error: limits.message }, { status: limits.status });
 
   const library = await loadPromptLibrary();
+  const models = modelsFor(version, ai.model);
 
   const { data: run, error: runError } = await admin
     .from("runs")
@@ -48,7 +55,8 @@ export async function POST(request: Request) {
       user_id: user.id,
       case_id: sheet.value.caseId,
       charge_sheet: sheet.value,
-      model: ai.model,
+      version,
+      model: version === 1 ? ai.model : null,
       status: "running",
     })
     .select("id")
@@ -62,6 +70,7 @@ export async function POST(request: Request) {
       run_id: run.id,
       agent,
       role: (ADVOCATE_KEYS as readonly string[]).includes(agent) ? "advocate" : "judge",
+      model: models[agent],
       status: "pending",
     })),
   );
@@ -74,6 +83,7 @@ export async function POST(request: Request) {
     runTribunal({
       sheet: sheet.value,
       library,
+      models,
       callModel: callOpenRouter,
       store: supabaseRunStore(admin, run.id),
     }),
@@ -90,7 +100,7 @@ export async function GET() {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("runs")
-    .select("id, case_id, status, created_at, finished_at, outputs(agent, status, content)")
+    .select("id, case_id, version, status, created_at, finished_at, outputs(agent, status, content)")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(50);
@@ -100,6 +110,7 @@ export async function GET() {
   const runs = data.map((r) => ({
     id: r.id,
     caseId: r.case_id,
+    version: r.version,
     status: r.status,
     createdAt: r.created_at,
     finishedAt: r.finished_at,

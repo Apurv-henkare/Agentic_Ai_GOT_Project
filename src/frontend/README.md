@@ -9,7 +9,7 @@
 | `components/Scene.tsx` | The night scene on the home and login pages |
 | `components/Backdrop.tsx` | Falling snow and embers behind every page |
 | `forms/LoginForm.tsx` | Log in and create account |
-| `forms/ChargeSheetForm.tsx` | The charge sheet (pre-filled) and the "Start the tribunal" button |
+| `forms/ChargeSheetForm.tsx` | The charge sheet (pre-filled) and the two start buttons, version 1 and version 2 |
 | `views/RunView.tsx` | One trial: live progress, 3 verdicts side by side, 4 arguments |
 | `views/RunList.tsx` | "My trials": past runs, newest first |
 | `supabaseBrowser.ts` | Supabase client for the browser (login and logout only, public key) |

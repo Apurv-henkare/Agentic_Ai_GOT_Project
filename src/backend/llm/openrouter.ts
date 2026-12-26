@@ -1,12 +1,16 @@
 import "server-only";
 
+import type { AnswerShape } from "@/backend/tribunal/answerShapes";
 import type { ChatMessage } from "@/backend/tribunal/promptText";
 
 const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
 export const CALL_TIMEOUT_MS = 90_000;
+// The same for every LLM in both versions. Some LLMs think before they
+// answer; without low effort they can use the whole limit on thinking.
+const CALL_SETTINGS = { max_tokens: 8000, reasoning: { effort: "low" } };
 
 export type ModelResult = { ok: true; raw: string } | { ok: false; error: string; raw?: string };
-export type CallModel = (messages: ChatMessage[]) => Promise<ModelResult>;
+export type CallModel = (messages: ChatMessage[], model: string, shape: AnswerShape) => Promise<ModelResult>;
 
 export function aiConfig(): { ready: boolean; model: string } {
   const key = process.env.OPENROUTER_API_KEY?.trim() ?? "";
@@ -16,9 +20,8 @@ export function aiConfig(): { ready: boolean; model: string } {
 
 // One chat-completion call. Never throws: every problem becomes a
 // failed result with a reason the user can read (SPEC.md section 8).
-export const callOpenRouter: CallModel = async (messages) => {
+export const callOpenRouter: CallModel = async (messages, model, shape) => {
   const key = process.env.OPENROUTER_API_KEY?.trim();
-  const model = process.env.OPENROUTER_MODEL?.trim();
   if (!key || !model) return { ok: false, error: "the AI service is not set up yet" };
 
   const controller = new AbortController();
@@ -32,7 +35,12 @@ export const callOpenRouter: CallModel = async (messages) => {
         "Content-Type": "application/json",
         "X-Title": "The Tribunal",
       },
-      body: JSON.stringify({ model, messages, max_tokens: 2500 }),
+      body: JSON.stringify({
+        model,
+        messages,
+        ...CALL_SETTINGS,
+        response_format: { type: "json_schema", json_schema: { ...shape, strict: true } },
+      }),
     });
     const bodyText = await res.text();
     if (!res.ok) {

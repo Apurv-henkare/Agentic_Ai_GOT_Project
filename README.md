@@ -8,10 +8,21 @@ Course project for **Agentic Software Engineering**, Plaksha University.
 
 **Live app:** added after the Vercel deploy
 
+## Two versions
+
+Both are in the same app. You pick one when you start a trial. Only the AI models differ.
+
+| Version | Who plays the 7 participants |
+|---|---|
+| **Version 1** | One LLM plays all 4 lawyers and all 3 judges |
+| **Version 2** | 7 different LLMs, one per participant (listed in [src/backend/llm/models.ts](src/backend/llm/models.ts)) |
+
+Every card on the result page names the LLM that played that participant.
+
 ## How it works
 
 1. You log in and open the charge sheet. It is pre-filled with the case; you can change it if you want.
-2. You press **Start the tribunal**.
+2. You press **Start version 1** or **Start version 2**.
 3. Four advocates answer at the same time, each with one call:
 
    | Defence | Prosecution |
@@ -62,7 +73,7 @@ You need Node.js 20 or newer and a Supabase project.
    RUNS_PER_HOUR=5
    ```
 
-3. In the Supabase SQL editor, run `supabase/migrations/001_init.sql`. In Supabase → Authentication, turn off "Confirm email".
+3. In the Supabase SQL editor, run `supabase/migrations/001_init.sql`, then `002_versions.sql`. In Supabase → Authentication, turn off "Confirm email".
 
 4. Start the app:
 

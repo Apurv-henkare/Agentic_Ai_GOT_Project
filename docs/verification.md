@@ -12,12 +12,13 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
 | 2 | 4 advocates and 3 judges run separately; no judge sees another judge's ruling | ✅ Passed |
 | 3 | Each output follows the required format | ✅ Passed |
 | 4 | The 3 verdicts are shown side by side, never combined | ✅ Code and layout passed · ⏳ real run pending (needs the key) |
-| 5 | A failed run is shown as a failure, never as a verdict | ✅ Unit tests passed · ⏳ real failed call pending (needs the key) |
+| 5 | A failed run is shown as a failure, never as a verdict | ✅ Passed, including a real failed trial |
 | 6 | The app is deployed, the repository is public with its audit trail | ✅ Public repo · ⏳ deploy pending |
 | 7 | A visitor cannot start a run or see any run | ✅ Passed |
 | 8 | User A cannot see user B's runs | ✅ Code and database rules passed · ⏳ two-account test pending |
 | 9 | The rate limit works | ✅ Code reviewed · ⏳ live test pending (needs the key) |
 | 10 | No secret is in the repository or the browser | ✅ Passed |
+| 11 | Both versions run in the same app | ✅ Unit tests and real LLM runs passed · ⏳ one completed run of each version in the app pending |
 
 ## Details
 
@@ -64,7 +65,7 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
   - All 3 judges failing makes the run `failed`.
   - A database error mid-run ends the run as `failed`.
 - On the run page, failed cards are red and show the reason, never a verdict word; skipped cards are grey "Not run".
-- **Pending:** one real failed call (for example, a wrong model id) once the key is set.
+- **Real failed trial (26 Dec 2026):** in a version 1 trial in the app, `claude-haiku-5.5` as Grey Worm left out three required parts. The page showed **Failed**, named Grey Worm, and showed all 3 judges as "Not run". No verdict word appeared.
 
 ### 6 · Deployed, public repository with audit trail
 
@@ -111,7 +112,17 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
   - The service role key value is in no tracked file, nowhere in the history, and not in the browser bundle.
   - Neither secret name appears in the browser bundle.
   - `.env` was never committed.
-- The OpenRouter key was not set yet. Run the same check again after it is added.
+- **26 Dec 2026:** run again with the OpenRouter key set, on the tracked files, the history and the browser files: passed.
+
+### 11 · Two versions (26 Dec 2026)
+
+- **How:** `npm test`, then full runs of the real tribunal code with the real LLMs, not saved to the database.
+- **Unit tests:** passed. Version 1 sends all 7 calls to one LLM. Version 2 sends each call to its own LLM and all 7 differ. Both versions send exactly the same prompts. Only `1` and `2` are accepted as a version.
+- **Real runs:** version 1 completed 1 of 1. Version 2 completed 2 of 3, in 17 and 29 seconds. In the third, `claude-haiku-5.5` returned invalid JSON as Tyrion; the run ended as `failed` and the 3 judges were `skipped`, as the spec requires.
+- **How often answers are invalid:** 64 more single calls with the Tyrion prompt gave 63 valid answers. OpenRouter's JSON mode was tried in 44 of them and did not clearly help, so it is not used.
+- **After sending the answer shape (decision D23):** 30 of 30 single calls to `claude-haiku-5.5` were valid, and 3 of 3 full runs completed (version 1 once, version 2 twice).
+- **Migration `002_versions.sql`:** applied on 26 Dec 2026. The older run is kept, marked version 1, with an LLM on all 7 outputs.
+- **Pending:** one completed run of each version through the app.
 
 ## Other checks run
 

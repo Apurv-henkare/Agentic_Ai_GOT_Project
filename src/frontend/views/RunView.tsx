@@ -8,25 +8,16 @@ import type {
   AdvocateKey,
   AdvocateOutput,
   AgentKey,
-  ChargeSheet,
   JudgeKey,
   JudgeOutput,
   OutputRow,
+  RunRow,
   RunStatus,
 } from "@/shared/types";
-import { ADVOCATE_KEYS, AGENTS, JUDGE_KEYS } from "@/shared/types";
+import { ADVOCATE_KEYS, AGENTS, JUDGE_KEYS, VERSION_INFO } from "@/shared/types";
 
 type RunData = {
-  run: {
-    id: string;
-    case_id: string;
-    charge_sheet: ChargeSheet;
-    model: string;
-    status: RunStatus;
-    error: string | null;
-    created_at: string;
-    finished_at: string | null;
-  };
+  run: RunRow;
   outputs: OutputRow[];
 };
 
@@ -143,7 +134,7 @@ export function RunView({ id }: { id: string }) {
       </section>
 
       <footer className="border-t border-rule pt-4 text-sm text-ash">
-        Run {run.id.slice(0, 8)} · model {run.model} · started {fmt(run.created_at)}
+        Run {run.id.slice(0, 8)} · {VERSION_INFO[run.version].name.toLowerCase()} · {run.model ?? "7 different LLMs"} · started {fmt(run.created_at)}
         {run.finished_at && <> · finished {fmt(run.finished_at)}</>}
       </footer>
     </article>
@@ -189,7 +180,11 @@ function StatusLine({ run }: { run: RunData["run"] }) {
   const l = lines[run.status];
   return (
     <header className="flex flex-col gap-3">
-      <p className="smallcaps text-gold">Case {run.case_id}</p>
+      <p className="flex flex-wrap items-baseline gap-x-3 smallcaps text-gold">
+        <span className="text-lg text-gold-bright">{VERSION_INFO[run.version].name}</span>
+        <span>{VERSION_INFO[run.version].llms}</span>
+        <span>· Case {run.case_id}</span>
+      </p>
       <h1 className="max-w-4xl font-display text-2xl leading-snug tracking-wide md:text-3xl">
         {run.charge_sheet.question.split("\n")[0]}
       </h1>
@@ -228,6 +223,12 @@ function StateTag({ output }: { output: OutputRow | undefined }) {
   } as const;
   const [label, cls] = map[status];
   return <span className={`smallcaps text-sm ${cls}`}>{label}</span>;
+}
+
+// Which LLM answered for this participant.
+function PlayedBy({ output }: { output: OutputRow | undefined }) {
+  if (!output) return null;
+  return <p className="mt-0.5 text-sm break-words text-parchment-dim">Played by {output.model}</p>;
 }
 
 function FailureBody({ output }: { output: OutputRow }) {
@@ -272,6 +273,7 @@ function VerdictCard({ agent, output }: { agent: JudgeKey; output: OutputRow | u
         <div className="min-w-0 flex-1">
           <h3 className="font-display tracking-wide">{info.name}</h3>
           <p className="text-sm italic text-ash">{info.epithet}</p>
+          <PlayedBy output={output} />
         </div>
         <StateTag output={output} />
       </div>
@@ -312,6 +314,7 @@ function AdvocateCard({ agent, output }: { agent: AdvocateKey; output: OutputRow
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-lg tracking-wide">{info.name}</h3>
           <p className="text-sm italic text-ash">{info.epithet}</p>
+          <PlayedBy output={output} />
         </div>
         <StateTag output={output} />
       </div>
