@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   // CLAUDE.md is the only context file; stop `next dev` from writing an
   // AGENTS.md with its own agent notes (decision D17).
   agentRules: false,
+  // No Next.js badge over the book in development.
+  devIndicators: false,
   experimental: {
     agentUpgrade: false,
   },

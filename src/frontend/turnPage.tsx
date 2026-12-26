@@ -12,9 +12,12 @@ import { flushSync } from "react-dom";
 
 export type Direction = "next" | "back";
 
+// The contents page lies before the first opening of every book.
+export const CONTENTS = -1;
+
 const ROUTE_TIMEOUT_MS = 1500;
 
-function turnPage(direction: Direction, update: () => void | Promise<void>) {
+export function turnPage(direction: Direction, update: () => void | Promise<void>) {
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (still || !document.startViewTransition) return void update();
   document.documentElement.dataset.turn = direction;

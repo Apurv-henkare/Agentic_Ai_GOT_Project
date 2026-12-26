@@ -159,70 +159,62 @@ textarea {
   color: var(--parchment);
   color-scheme: light;
 }
-/* The desk the book lies on. It fills the screen; pages scroll inside. */
+/* The open book is the whole screen; long pages scroll inside. */
 .desk {
-  display: flex;
-  flex-direction: column;
   height: 100dvh;
-  max-width: 100rem;
-  margin: 0 auto;
-  padding: 0.4rem 0.4rem 0.6rem;
 }
 .book {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  height: 100%;
 }
 /* The leather boards and the edges of the pages under the open ones. */
 .book-board {
   position: absolute;
   inset: 0;
   background: #4a1713;
-  border: 1px solid #6b2a22;
-  border-radius: 8px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
   view-transition-name: book-board;
 }
 .book-board::after {
   content: "";
   position: absolute;
-  inset: 9px 5px;
-  border-radius: 4px;
+  inset: 5px 3px;
   background: repeating-linear-gradient(to right, #d9c9a2 0 1px, #b9a67f 1px 3px);
 }
 .book-sheet {
   position: absolute;
-  inset: 9px;
-  overflow: hidden auto;
+  inset: 5px 8px;
   background: #efe5cd;
   view-transition-name: book-sheet;
 }
-/* On a phone the two pages are one long sheet, so that Back and Next can
-   stay at the bottom of the screen. */
 .book-page {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  background-color: #efe5cd;
+}
+/* The shadow of the fold. */
+.book-left {
+  background-image: linear-gradient(to left, rgba(74, 52, 20, 0.3), rgba(74, 52, 20, 0.07) 5%, transparent 14%);
+}
+.book-right {
+  background-image: linear-gradient(to right, rgba(74, 52, 20, 0.3), rgba(74, 52, 20, 0.07) 5%, transparent 14%);
 }
 .page-body {
-  padding: 1.5rem 1.1rem;
-}
-.book-right .page-body {
-  border-top: 1px solid var(--rule);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.75rem 1.4rem 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: #b9a67f transparent;
 }
 .page-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.5rem 1.1rem;
-}
-.book-left .page-foot {
-  display: none;
-}
-.book-right .page-foot {
-  position: sticky;
-  bottom: 0;
-  background: #efe5cd;
-  border-top: 1px solid var(--rule);
+  padding: 0.5rem 1.4rem 0.7rem;
 }
 .page-number {
   color: var(--ash);
@@ -230,6 +222,33 @@ textarea {
 }
 .wide-only {
   display: none;
+}
+/* A phone shows one page of the opening at a time. */
+@media (max-width: 55.99rem) {
+  .book-sheet[data-side="0"] .book-right,
+  .book-sheet[data-side="1"] .book-left {
+    display: none;
+  }
+}
+
+/* A line of the contents page. */
+.contents-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  font-size: 1.125rem;
+  text-align: left;
+  cursor: pointer;
+}
+.contents-line:hover {
+  color: var(--blood-bright);
+}
+.contents-dots {
+  flex: 1;
+  border-bottom: 2px dotted var(--rule);
 }
 
 /* The closed book (login page). */
@@ -287,53 +306,6 @@ textarea {
   cursor: default;
 }
 
-/* Bookmarks: the parts of this book on the left, the site on the right. */
-.book-tabs {
-  display: flex;
-  flex-direction: column-reverse;
-  padding: 0 0.75rem;
-}
-.part-tabs {
-  display: flex;
-  gap: 0.25rem;
-  overflow: auto hidden;
-  scrollbar-width: none;
-}
-.site-tabs {
-  display: flex;
-  justify-content: flex-end;
-  gap: 1.25rem;
-}
-.site-tab {
-  min-height: 2.5rem;
-  display: inline-flex;
-  align-items: center;
-  color: var(--parchment-dim);
-  cursor: pointer;
-}
-.site-tab:hover,
-.site-tab[aria-current] {
-  color: var(--gold-bright);
-}
-.book-tab {
-  flex-shrink: 0;
-  min-height: 2.75rem;
-  padding: 0.25rem 0.9rem 0.5rem;
-  background: var(--iron-3);
-  color: var(--parchment-dim);
-  border: 1px solid var(--rule);
-  border-bottom: 0;
-  border-radius: 5px 5px 0 0;
-  cursor: pointer;
-}
-.book-tab:hover {
-  color: var(--parchment);
-}
-.book-tab[aria-current] {
-  background: var(--blood);
-  border-color: #a8483c;
-  color: #f6ead0;
-}
 .book-link {
   color: var(--gold-bright);
   text-decoration: underline;
@@ -344,7 +316,7 @@ textarea {
 .book-link:hover {
   color: var(--blood-bright);
 }
-.desk :is(.book, .book-tabs) :is(button, a):not(.cover-button):focus-visible {
+.book :is(button, a):not(.cover-button):focus-visible {
   outline: 2px solid var(--gold-bright);
   outline-offset: 2px;
 }
@@ -353,74 +325,53 @@ textarea {
     display: revert;
   }
   .narrow-only {
-    display: none;
-  }
-  .desk {
-    padding: 0.75rem 1.5rem 1.25rem;
+    display: none !important;
   }
   /* Closed, the book is one page wide and lies in the middle. */
   .desk-closed {
     width: 50%;
     max-width: 50rem;
+    margin: 0 auto;
+    padding: 0.75rem 0;
   }
-  .book-tabs {
-    flex-direction: row;
-    align-items: end;
-    justify-content: space-between;
-    padding: 0 1.5rem;
+  .desk-closed .book-board {
+    border-radius: 8px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+  .book-board::after {
+    inset: 8px 4px;
   }
   .book-sheet {
+    inset: 8px 14px;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    overflow: hidden;
     background: none;
     view-transition-name: none;
   }
   .desk-closed .book-sheet {
     display: block;
     inset: 0;
-    border-radius: 8px;
-  }
-  .book-page {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    height: 100%;
-    min-height: 0;
-    background-color: #efe5cd;
   }
   .page-body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 2.25rem 3rem 1rem;
-    scrollbar-width: thin;
-    scrollbar-color: #b9a67f transparent;
+    padding: 2.5rem 3.25rem 1rem;
   }
-  .page-foot,
-  .book-left .page-foot,
-  .book-right .page-foot {
-    display: flex;
-    position: static;
-    padding: 0.6rem 3rem 0.9rem;
-    border-top: 0;
-    background: none;
+  .page-foot {
+    padding: 0.6rem 3.25rem 1rem;
   }
-  /* The fold between the two pages. */
+  /* Page numbers stand near the fold, away from the buttons. */
+  .book-left .page-number {
+    margin-left: auto;
+  }
   .book-left {
-    background-image: linear-gradient(to left, rgba(74, 52, 20, 0.3), rgba(74, 52, 20, 0.07) 5%, transparent 14%);
     view-transition-name: page-left;
   }
-  .book-right .page-body {
-    border-top: 0;
-  }
   .book-right {
-    background-image: linear-gradient(to right, rgba(74, 52, 20, 0.3), rgba(74, 52, 20, 0.07) 5%, transparent 14%);
     view-transition-name: page-right;
   }
   /* The cover is the first right-hand page, so it turns like one. */
   .book-cover {
     height: 100%;
+    border-radius: 8px;
     view-transition-name: page-right;
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { ScalesEmblem } from "@/frontend/components/Emblems";
-import { Imprint, OpenBook, PageTitle } from "@/frontend/components/OpenBook";
+import { FacingPage, Imprint, OpenBook, PageTitle } from "@/frontend/components/OpenBook";
 import { Scene } from "@/frontend/components/Scene";
 import { LoginForm } from "@/frontend/forms/LoginForm";
 import { usePages } from "@/frontend/turnPage";
@@ -13,7 +13,7 @@ export function LoginBook() {
     <OpenBook
       index={page}
       onTurn={turnTo}
-      menu={false}
+      contents={false}
       spreads={[
         {
           id: "cover",
@@ -41,6 +41,7 @@ export function LoginBook() {
                 Four AI lawyers argue the case. Three AI judges each decide on their own. You see all three
                 answers side by side, never added up into one.
               </p>
+              <FacingPage>Log in or create an account</FacingPage>
               <Imprint />
             </div>
           ),

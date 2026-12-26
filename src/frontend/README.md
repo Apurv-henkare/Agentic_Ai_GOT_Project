@@ -2,9 +2,9 @@
 
 | Path | What it is |
 |---|---|
-| `components/SiteTabs.tsx` | The site menu as bookmarks: New trial, My trials, Log out |
+| `components/SiteLinks.tsx` | The site links on the contents page: New trial, My trials, Log out |
 | `components/Emblems.tsx` | Original SVG emblems: one for each of the 7 roles, the scales, the wax seals |
-| `components/OpenBook.tsx` | The open book every page is written in: facing pages, bookmarks, Back and Next, arrow keys, swipe |
+| `components/OpenBook.tsx` | The open book every page is written in: two facing pages (one at a time on a phone), contents page, Back and Next, arrow keys, swipe |
 | `components/Cast.tsx` | A group of participants with their emblems |
 | `components/Scene.tsx` | The night scene on the home and login pages |
 | `components/Backdrop.tsx` | Falling snow and embers behind every page |

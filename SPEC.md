@@ -284,14 +284,14 @@ Row Level Security is on for both tables. `select` is allowed when the run belon
 
 ### 12.2 The site is a book
 
-The whole site is one book that fills the screen. The login page is its closed cover, which opens. Inside there are two facing pages on wide screens, one long sheet on narrow screens. Bookmarks at the top jump to a part, and the site menu (New trial, My trials, Log out) sits beside them. Back and Next stay in view at the bottom with the page number; the arrow keys and a swipe also turn pages. Every move, also from one address to another, turns a page over the fold, forward or back. People who ask for reduced motion, and browsers without View Transitions, get the new page at once. All text of every valid answer is shown in full.
+The whole site is one book that fills the screen. The login page is its closed cover, which opens. Inside there are two facing pages on wide screens and one page at a time on narrow screens. There is no menu or bar at the top. A contents page before page 1 lists every part with its page number, and New trial, My trials and Log out. Back, Contents and Next stay in view at the foot of the page with the page number; the arrow keys and a swipe also turn pages. Every move, also from one address to another, turns a page over the fold, forward or back. People who ask for reduced motion, and browsers without View Transitions, get the new page at once. All text of every valid answer is shown in full.
 
 **Home (`/`), 3 openings:** the case with the two versions to choose from · who takes part · the case details (editable).
 
 **A trial (`/runs/:id`), 10 openings:**
 
 1. **The trial.** Left: version, case question, run status (Running / Completed / Partly failed / Failed), run details. Right: the 7 participants with their LLM and progress; each opens its own page. When a trial the user is watching ends with verdicts, the book turns to the verdicts by itself.
-2. **The verdicts**, across both pages: 3 columns side by side on wide screens, stacked on narrow screens, always in the order A, B, C. Each shows the judge name and lens, the verdict word large, the main principle and the LLM. A fixed line under them: "These verdicts are separate. They are not combined. The judgment is yours."
+2. **The verdicts**, across both pages: 3 columns side by side on wide screens; on narrow screens A and B on one page and C on the next, with a button that says so. Always in the order A, B, C. Each shows the judge name and lens, the verdict word large, the main principle and the LLM. A fixed line under them: "These verdicts are separate. They are not combined. The judgment is yours."
 3. **Judges A, B and C**, one opening each: the full ruling.
 4. **The four lawyers**, one opening each, defence first: the full argument.
 5. **What next.** Offers the same case in the other version. If the user already has a completed trial of that case number in the other version, it lists each judge's verdict in both trials, one row per judge, with no total. After a failed trial it offers to start the same version again.

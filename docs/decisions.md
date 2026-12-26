@@ -140,3 +140,9 @@ Each entry records what was decided, why, and when. Newest last.
 **Decision:** The book fills the screen; the top bar and footer are gone. The login page is a closed cover that opens. Every move turns a page over the fold, also between home, my trials and a trial. It uses the browser's View Transitions with CSS, so no new package.
 **Why:** The user said a book lying on a dark website was not enough: the entire site should be the book, with smooth page turns like reading.
 **Limits:** A browser without View Transitions shows the new page without the turn. Everything else works the same.
+
+### D26 · 27 Dec 2026 · No menu at the top, and one page at a time on a phone
+
+**Decision:** The bookmarks and the site menu above the book are gone. A contents page inside the book replaces both. The open book covers the whole screen. A phone shows one page at a time, not two pages on one long sheet.
+**Why:** The user asked for nothing but the book on the screen, and for one page at a time on a phone, like reading a book.
+**Changes:** The bookmarks of D24 and D25.

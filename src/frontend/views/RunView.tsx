@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AgentEmblem, Seal } from "@/frontend/components/Emblems";
-import { OpenBook, PageTitle, Passage, type Spread } from "@/frontend/components/OpenBook";
+import { FacingPage, OpenBook, PageTitle, Passage, type Spread } from "@/frontend/components/OpenBook";
 import { BookLink, usePages } from "@/frontend/turnPage";
 import { LastPage } from "@/frontend/views/LastPage";
 import type {
@@ -95,32 +95,27 @@ export function RunView({ id }: { id: string }) {
     {
       id: "overview",
       label: "The trial",
-      tab: "The trial",
       left: <Overview run={run} />,
       right: <Contents byAgent={byAgent} onOpen={(agent) => turnTo(pageOf(agent))} />,
     },
     {
       id: "verdicts",
       label: "The verdicts",
-      tab: "Verdicts",
       ...verdictSpread(byAgent, (agent) => turnTo(pageOf(agent))),
     },
-    ...JUDGE_KEYS.map((agent, i): Spread => ({
+    ...JUDGE_KEYS.map((agent): Spread => ({
       id: agent,
       label: AGENTS[agent].name,
-      tab: i === 0 ? "Judges" : undefined,
       ...judgeSpread(agent, byAgent[agent]),
     })),
-    ...ADVOCATE_KEYS.map((agent, i): Spread => ({
+    ...ADVOCATE_KEYS.map((agent): Spread => ({
       id: agent,
       label: AGENTS[agent].name,
-      tab: i === 0 ? "Lawyers" : undefined,
       ...advocateSpread(agent, byAgent[agent]),
     })),
     {
       id: "end",
       label: "What next",
-      tab: "What next",
       left: run.status === "failed" ? (
         <>
           <PageTitle over="The end of the trial">No verdicts this time</PageTitle>
@@ -364,6 +359,7 @@ function verdictSpread(byAgent: ByAgent, onOpen: Open) {
           {column("judge_a")}
           {column("judge_b")}
         </div>
+        <FacingPage>Judge C&apos;s verdict</FacingPage>
       </>
     ),
     right: (

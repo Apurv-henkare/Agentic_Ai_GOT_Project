@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CastGroup } from "@/frontend/components/Cast";
-import { Imprint, OpenBook, PageTitle, type Spread } from "@/frontend/components/OpenBook";
+import { FacingPage, Imprint, OpenBook, PageTitle, type Spread } from "@/frontend/components/OpenBook";
 import { Scene } from "@/frontend/components/Scene";
 import { startRun } from "@/frontend/startRun";
 import { useGoTo, usePages } from "@/frontend/turnPage";
@@ -131,7 +131,6 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
     {
       id: "case",
       label: "The case",
-      tab: "The case",
       left: (
         <div className="flex min-h-full flex-col">
           <Scene className="mb-6 h-36 w-full border border-rule sm:h-48" />
@@ -140,6 +139,7 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
             Four AI lawyers argue, two for Jon and two against. Then three AI judges each decide on their own.
             You read all three verdicts and make up your own mind.
           </p>
+          <FacingPage>Start a trial</FacingPage>
           <p className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-5">
             <button type="button" className="book-link" onClick={() => setPage(1)}>
               Who takes part
@@ -182,7 +182,6 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
     {
       id: "cast",
       label: "Who takes part",
-      tab: "Who takes part",
       left: (
         <>
           <PageTitle>The four lawyers</PageTitle>
@@ -206,7 +205,6 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
     {
       id: "details",
       label: "The case details",
-      tab: "Case details",
       left: (
         <>
           <PageTitle>The case details</PageTitle>

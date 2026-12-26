@@ -129,6 +129,7 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
 - **How:** a temporary page with test data (deleted, never committed) at 1366 px and 375 px wide.
 - **Result:** the cover, login, home, a trial, a failed trial and my trials fit without sideways scrolling. A watched trial turned to the verdicts by itself. The last page of a version 1 trial sent version 2. The failed trial showed the reason and no verdict.
 - **Page turn:** stopped partway in both directions and looked at: the page turns over the fold. One turn drew 157 frames, the slowest 21 ms. Four fast clicks on Next moved four pages with no errors. The menu link to another address turned a page too.
+- **After D26 (no top menu, one page at a time):** at 375 px, Next went through pages 1 to 20 one by one and Back returned to the contents page, with no errors and no sideways scrolling. A watched trial turned to the verdicts. A phone held sideways (812 by 375) fits. At 1366 px both pages show.
 - **Not tested:** the swipe on a real phone, the reduced-motion setting, the turn right after a real login, and browsers other than the built-in one (Chromium).
 
 ## Other checks run

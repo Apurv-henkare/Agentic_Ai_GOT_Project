@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { OpenBook, PageTitle, type Spread } from "@/frontend/components/OpenBook";
+import { FacingPage, OpenBook, PageTitle, type Spread } from "@/frontend/components/OpenBook";
 import { BookLink, usePages } from "@/frontend/turnPage";
 import type { RunSummary } from "@/frontend/runSummary";
 import type { RunStatus } from "@/shared/types";
@@ -43,6 +43,7 @@ export function RunList() {
       <BookLink href="/" direction="back" className="btn-seal mt-6 inline-block">
         Start a new trial
       </BookLink>
+      <FacingPage>See my trials</FacingPage>
     </>
   );
 
@@ -68,7 +69,7 @@ export function RunList() {
   for (let i = 1; i < pages.length; i += 2) {
     spreads.push({
       id: `more-${i}`,
-      label: "My trials",
+      label: "Older trials",
       left: <Entries runs={pages[i]} />,
       right: pages[i + 1] ? <Entries runs={pages[i + 1]} /> : null,
     });
