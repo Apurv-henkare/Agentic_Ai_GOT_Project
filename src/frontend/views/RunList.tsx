@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { OpenBook, PageTitle, type Spread } from "@/frontend/components/OpenBook";
+import { BookLink, usePages } from "@/frontend/turnPage";
 import type { RunSummary } from "@/frontend/runSummary";
 import type { RunStatus } from "@/shared/types";
 import { VERSION_INFO } from "@/shared/types";
@@ -19,7 +19,7 @@ const STATUS_LABEL: Record<RunStatus, [string, string]> = {
 export function RunList() {
   const [runs, setRuns] = useState<RunSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(0);
+  const [page, setPage] = usePages();
 
   useEffect(() => {
     fetch("/api/runs", { cache: "no-store" })
@@ -40,9 +40,9 @@ export function RunList() {
       <p className="text-lg text-parchment-dim">
         Every trial you started, newest first. Open one to read its verdicts and arguments again.
       </p>
-      <Link href="/" className="btn-seal mt-6 inline-block">
+      <BookLink href="/" direction="back" className="btn-seal mt-6 inline-block">
         Start a new trial
-      </Link>
+      </BookLink>
     </>
   );
 
@@ -84,7 +84,7 @@ function Entries({ runs }: { runs: RunSummary[] }) {
         const [label, tone] = STATUS_LABEL[run.status];
         return (
           <li key={run.id}>
-            <Link href={`/runs/${run.id}`} className="block px-1 py-3 hover:bg-iron-3/60">
+            <BookLink href={`/runs/${run.id}`} className="block px-1 py-3 hover:bg-iron-3/60">
               <span className="flex flex-wrap items-baseline justify-between gap-x-4">
                 <span className="text-lg">
                   {VERSION_INFO[run.version].name}
@@ -103,7 +103,7 @@ function Entries({ runs }: { runs: RunSummary[] }) {
                   </span>
                 ))}
               </span>
-            </Link>
+            </BookLink>
           </li>
         );
       })}

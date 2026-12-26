@@ -1,53 +1,52 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type TouchEvent } from "react";
+import { SiteTabs } from "@/frontend/components/SiteTabs";
 
-// One opening of the book: two facing pages, or one table across both.
-// `tab` gives it a bookmark at the top of the book.
+// One opening of the book: two facing pages. `tab` gives it a bookmark.
+// A `cover` is the closed book.
 export type Spread = { id: string; label: string; tab?: string } & (
   | { left: ReactNode; right: ReactNode }
-  | { across: ReactNode }
+  | { cover: ReactNode }
 );
 
 const SWIPE_PX = 60;
 
-// The open book every page of the site is written in. The parent owns
-// the page number, so links inside a page can turn to another one. On a
-// phone the two facing pages follow each other.
+// The book that is the whole site. It fills the screen, and its pages
+// turn over the fold (turnPage.tsx and globals.css). The parent owns the
+// page number, so links inside a page can turn to another one. On a
+// phone one sheet fills the screen and the two pages follow each other.
 export function OpenBook({
   spreads,
-  index,
-  onTurn,
+  index = 0,
+  onTurn = () => {},
+  menu = true,
 }: {
   spreads: Spread[];
-  index: number;
-  onTurn: (index: number) => void;
+  index?: number;
+  onTurn?: (index: number) => void;
+  menu?: boolean;
 }) {
-  const top = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const [shown, setShown] = useState({ index, turn: "" });
-
-  // Remember which way the page turned, so the animation matches.
-  if (shown.index !== index) setShown({ index, turn: index > shown.index ? "turn-next" : "turn-back" });
-
   const spread = spreads[index];
-  const many = spreads.length > 1;
+  const last = spreads.length - 1;
+  const closed = "cover" in spread;
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if ((e.target as HTMLElement).closest("input, textarea, select")) return;
-      if (e.key === "ArrowRight" && index < spreads.length - 1) onTurn(index + 1);
+      if (e.key === "ArrowRight" && index < last) onTurn(index + 1);
       if (e.key === "ArrowLeft" && index > 0) onTurn(index - 1);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [index, onTurn, spreads.length]);
+  }, [index, last, onTurn]);
 
-  // A new page starts at its top, also when the last one was long.
-  useEffect(() => {
-    const el = top.current;
-    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView();
+  // A new page starts at its top.
+  useLayoutEffect(() => {
+    sheet.current?.scrollTo(0, 0);
   }, [index]);
 
   function onTouchEnd(e: TouchEvent) {
@@ -58,28 +57,38 @@ export function OpenBook({
     const dy = e.changedTouches[0].clientY - from.y;
     if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 2) return;
     const to = index + (dx < 0 ? 1 : -1);
-    if (to >= 0 && to < spreads.length) onTurn(to);
+    if (to >= 0 && to <= last) onTurn(to);
   }
 
   const tabs = spreads.map((s, i) => ({ tab: s.tab, i })).filter((t) => t.tab);
   const activeTab = tabs.findLast((t) => t.i <= index)?.i;
+  const numbered = menu && last > 0;
+
+  const back = (className = "") => (
+    <button type="button" onClick={() => onTurn(index - 1)} disabled={index === 0} className={`book-button ${className}`}>
+      ◂ Back
+    </button>
+  );
 
   return (
-    <div ref={top} className="book-wrap">
-      {tabs.length > 1 && (
-        <nav aria-label="Bookmarks" className="book-tabs">
-          {tabs.map(({ tab, i }) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => onTurn(i)}
-              aria-current={i === activeTab ? "page" : undefined}
-              className="book-tab"
-            >
-              {tab}
-            </button>
-          ))}
-        </nav>
+    <div className={`desk ${closed ? "desk-closed" : ""}`}>
+      {menu && (
+        <div className="book-tabs">
+          <nav aria-label="Bookmarks" className="part-tabs">
+            {tabs.map(({ tab, i }) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => onTurn(i)}
+                aria-current={i === activeTab ? "page" : undefined}
+                className="book-tab"
+              >
+                {tab}
+              </button>
+            ))}
+          </nav>
+          <SiteTabs />
+        </div>
       )}
 
       <div
@@ -87,37 +96,45 @@ export function OpenBook({
         onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={onTouchEnd}
       >
-        <div key={spread.id} className={`book-spread ${shown.turn} ${"across" in spread ? "book-across" : ""}`}>
-          {"across" in spread ? (
-            <div className="book-page">{spread.across}</div>
-          ) : (
-            <>
-              <div className="book-page book-left">{spread.left}</div>
-              <div className="book-page book-right">{spread.right}</div>
-            </>
-          )}
-        </div>
-
-        {many && (
-          <div className="book-foot">
-            <button type="button" onClick={() => onTurn(index - 1)} disabled={index === 0} className="book-button">
-              ◂ Back
-            </button>
-            <p aria-live="polite" className="text-center text-sm text-ash italic">
-              {spread.label}
-              <span className="block sm:inline"> · page {index + 1} of {spreads.length}</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => onTurn(index + 1)}
-              disabled={index === spreads.length - 1}
-              className="book-button"
-            >
-              Next ▸
-            </button>
+        <div className="book-board" aria-hidden />
+        {closed ? (
+          <div className="book-sheet">
+            <div className="book-cover">{spread.cover}</div>
+          </div>
+        ) : (
+          <div ref={sheet} className="book-sheet">
+            <div className="book-page book-left">
+              <div key={spread.id} className="page-body">{spread.left}</div>
+              {numbered && (
+                <div className="page-foot">
+                  {back()}
+                  <span className="page-number">{index * 2 + 1}</span>
+                </div>
+              )}
+            </div>
+            <div className="book-page book-right">
+              <div key={spread.id} className="page-body">{spread.right}</div>
+              {numbered && (
+                <div className="page-foot">
+                  {back("narrow-only")}
+                  <span className="page-number">
+                    <span className="wide-only">{index * 2 + 2}</span>
+                    <span className="narrow-only">{index + 1} of {last + 1}</span>
+                  </span>
+                  <button type="button" onClick={() => onTurn(index + 1)} disabled={index === last} className="book-button">
+                    Next ▸
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
+      {numbered && (
+        <p aria-live="polite" className="sr-only">
+          {spread.label}, part {index + 1} of {last + 1}
+        </p>
+      )}
     </div>
   );
 }
@@ -140,5 +157,15 @@ export function Passage({ title, children }: { title: string; children: ReactNod
       <h2 className="smallcaps mb-1 text-gold">{title}</h2>
       <div className="text-lg leading-relaxed">{children}</div>
     </section>
+  );
+}
+
+// Who made this and why, as in the front of a printed book.
+export function Imprint() {
+  return (
+    <p className="mt-auto pt-6 text-sm text-ash">
+      A course project for Agentic Software Engineering, Plaksha University. Characters from HBO&apos;s{" "}
+      <em>Game of Thrones</em>, used for a classroom exercise.
+    </p>
   );
 }

@@ -27,10 +27,10 @@ supabase/migrations/   SQL for tables and RLS
 src/README.md          how the folders map to front end / back end (deck slide 9)
 src/app/               Next.js routing only, kept thin: pages / , /login , /runs , /runs/[id]
 src/app/api/           POST+GET /api/runs, GET /api/runs/[id], GET /api/status
-src/frontend/          BROWSER: components/ (Header, Emblems, OpenBook, Cast, Scene,
+src/frontend/          BROWSER: components/ (OpenBook, SiteTabs, Emblems, Cast, Scene,
                        Backdrop), forms/ (LoginForm, ChargeSheetForm),
                        views/ (LoginBook, RunView, LastPage, RunList),
-                       startRun.ts, runSummary.ts, supabaseBrowser.ts
+                       turnPage.tsx, startRun.ts, runSummary.ts, supabaseBrowser.ts
 src/backend/           SERVER ONLY: tribunal/ (orchestrator, promptText, promptFiles,
                        answerShapes),
                        llm/ (openrouter, models), database/ (adminClient, serverClient, runStore),
@@ -62,7 +62,8 @@ tests/                 Vitest tests
 - Use the agent keys from the spec everywhere: `jon_snow`, `tyrion`, `daenerys`, `grey_worm`, `judge_a`, `judge_b`, `judge_c`.
 - UI text: sentence case, short, no exclamation marks. Error text says what happened and what to do.
 - `src/frontend/` never imports `src/backend/` (lint enforces it); it talks to the server only through `/api`. Back end files start with `import "server-only"` unless they are pure and take their dependencies as parameters.
-- Animations are CSS only (`src/app/globals.css`) and sit inside `prefers-reduced-motion: no-preference`. Artwork is original SVG; never use images from the show.
+- The whole site is one book. Move between pages with `usePages`, `useGoTo` and `BookLink` from `src/frontend/turnPage.tsx`, never a plain `Link`, so that the page turns.
+- Animations are written in CSS (`src/app/globals.css`). `turnPage.tsx` only starts the page turn, through the browser's View Transitions. Nothing moves for people who ask for reduced motion. Artwork is original SVG; never use images from the show.
 - Keep components small. No new dependencies without a line in `docs/decisions.md`.
 
 ## Running locally

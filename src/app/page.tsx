@@ -11,7 +11,7 @@ async function getDefaultSheet() {
 export default async function Home() {
   const sheet = await getDefaultSheet();
   return (
-    <main className="w-full flex-1 px-1 py-6 sm:px-6 sm:py-8">
+    <main>
       <ChargeSheetForm initial={sheet} />
     </main>
   );

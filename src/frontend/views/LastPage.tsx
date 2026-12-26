@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PageTitle } from "@/frontend/components/OpenBook";
 import type { RunSummary } from "@/frontend/runSummary";
 import { startRun } from "@/frontend/startRun";
+import { BookLink, useGoTo } from "@/frontend/turnPage";
 import { VerdictWord } from "@/frontend/views/RunList";
 import type { RunRow, TribunalVersion } from "@/shared/types";
 import { VERSION_INFO } from "@/shared/types";
@@ -13,7 +12,7 @@ import { VERSION_INFO } from "@/shared/types";
 // The end of a trial: what to do next. It offers the same case in the
 // other version, or shows both side by side if the user already ran it.
 export function LastPage({ run }: { run: RunRow }) {
-  const router = useRouter();
+  const goTo = useGoTo();
   const [runs, setRuns] = useState<RunSummary[] | null>(null);
   const [starting, setStarting] = useState<TribunalVersion | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +36,7 @@ export function LastPage({ run }: { run: RunRow }) {
     setStarting(version);
     setError(null);
     const result = await startRun(run.charge_sheet, version);
-    if (result.ok) return router.push(`/runs/${result.runId}`);
+    if (result.ok) return goTo(`/runs/${result.runId}`);
     setError(result.message);
     setStarting(null);
   }
@@ -73,7 +72,7 @@ export function LastPage({ run }: { run: RunRow }) {
                 <th scope="col" className="py-2 font-normal text-ash">Judge</th>
                 <th scope="col" className="py-2 font-normal">{VERSION_INFO[run.version].name} (this trial)</th>
                 <th scope="col" className="py-2 font-normal">
-                  <Link href={`/runs/${twin.id}`} className="book-link">{VERSION_INFO[other].name} (latest)</Link>
+                  <BookLink href={`/runs/${twin.id}`} className="book-link">{VERSION_INFO[other].name} (latest)</BookLink>
                 </th>
               </tr>
             </thead>
@@ -106,8 +105,8 @@ export function LastPage({ run }: { run: RunRow }) {
       )}
 
       <p className="flex flex-wrap gap-x-6 gap-y-2 border-t border-rule pt-4">
-        <Link href="/" className="book-link">Start from the first page</Link>
-        <Link href="/runs" className="book-link">See my trials</Link>
+        <BookLink direction="back" href="/" className="book-link">Start from the first page</BookLink>
+        <BookLink direction="back" href="/runs" className="book-link">See my trials</BookLink>
       </p>
     </div>
   );

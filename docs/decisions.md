@@ -134,3 +134,9 @@ Each entry records what was decided, why, and when. Newest last.
 **Decision:** Login, home, my trials and a trial are all shown as an open book with facing pages, bookmarks and page turning (`OpenBook.tsx`). Each participant gets their own opening with the full answer. The last page of a trial offers the same case in the other version, or lists both sets of verdicts side by side, one row per judge and never totalled. No new package.
 **Why:** The user found too much text on one screen, liked the book, and asked for the whole site to work that way while keeping every answer. They also noticed that nothing told a reader to try the other version.
 **Replaces:** The cards of D18, Read more of D20 and the pop-up book of D21. SPEC 12.2 is rewritten.
+
+### D25 · 27 Dec 2026 · The book is the website, and its pages really turn
+
+**Decision:** The book fills the screen; the top bar and footer are gone. The login page is a closed cover that opens. Every move turns a page over the fold, also between home, my trials and a trial. It uses the browser's View Transitions with CSS, so no new package.
+**Why:** The user said a book lying on a dark website was not enough: the entire site should be the book, with smooth page turns like reading.
+**Limits:** A browser without View Transitions shows the new page without the turn. Everything else works the same.

@@ -2,7 +2,7 @@
 
 | Path | What it is |
 |---|---|
-| `components/Header.tsx` | Top bar: links, signed-in email, log out |
+| `components/SiteTabs.tsx` | The site menu as bookmarks: New trial, My trials, Log out |
 | `components/Emblems.tsx` | Original SVG emblems: one for each of the 7 roles, the scales, the wax seals |
 | `components/OpenBook.tsx` | The open book every page is written in: facing pages, bookmarks, Back and Next, arrow keys, swipe |
 | `components/Cast.tsx` | A group of participants with their emblems |
@@ -14,6 +14,7 @@
 | `views/RunView.tsx` | One trial as a book: live progress, 3 verdicts side by side, then a full opening for each judge and lawyer |
 | `views/LastPage.tsx` | The last page of a trial: try the other version, or compare both |
 | `views/RunList.tsx` | "My trials": past runs, newest first |
+| `turnPage.tsx` | Turns the page: inside a book, and from one address to another |
 | `startRun.ts` | Asks the API to start a run; used by the home page and the last page |
 | `runSummary.ts` | The shape of one run in `GET /api/runs` |
 | `supabaseBrowser.ts` | Supabase client for the browser (login and logout only, public key) |

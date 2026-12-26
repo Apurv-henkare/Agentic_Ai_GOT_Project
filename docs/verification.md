@@ -127,8 +127,9 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
 ## The book design (27 Dec 2026)
 
 - **How:** a temporary page with test data (deleted, never committed) at 1366 px and 375 px wide.
-- **Result:** login (at 1366 px only), home, a trial, a failed trial and my trials fit without sideways scrolling. A watched trial turned to the verdicts by itself. The last page of a version 1 trial sent version 2. The failed trial showed the reason and no verdict.
-- **Not tested:** the swipe on a real phone, and the reduced-motion setting.
+- **Result:** the cover, login, home, a trial, a failed trial and my trials fit without sideways scrolling. A watched trial turned to the verdicts by itself. The last page of a version 1 trial sent version 2. The failed trial showed the reason and no verdict.
+- **Page turn:** stopped partway in both directions and looked at: the page turns over the fold. One turn drew 157 frames, the slowest 21 ms. Four fast clicks on Next moved four pages with no errors. The menu link to another address turned a page too.
+- **Not tested:** the swipe on a real phone, the reduced-motion setting, the turn right after a real login, and browsers other than the built-in one (Chromium).
 
 ## Other checks run
 

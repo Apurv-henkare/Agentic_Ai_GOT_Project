@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AgentEmblem, Seal } from "@/frontend/components/Emblems";
 import { OpenBook, PageTitle, Passage, type Spread } from "@/frontend/components/OpenBook";
+import { BookLink, usePages } from "@/frontend/turnPage";
 import { LastPage } from "@/frontend/views/LastPage";
 import type {
   AdvocateKey,
@@ -32,7 +32,7 @@ const pageOf = (agent: AgentKey) =>
 export function RunView({ id }: { id: string }) {
   const [data, setData] = useState<RunData | null>(null);
   const [problem, setProblem] = useState<"not-found" | "signed-out" | "offline" | null>(null);
-  const [page, setPage] = useState(OVERVIEW);
+  const [page, turnTo, current] = usePages(OVERVIEW);
 
   useEffect(() => {
     let stopped = false;
@@ -56,7 +56,7 @@ export function RunView({ id }: { id: string }) {
         } else if (watched && next.run.status !== "failed") {
           // The user watched it finish: turn to the verdicts, unless they
           // already turned to another page.
-          setPage((p) => (p === OVERVIEW ? VERDICTS : p));
+          if (current.current === OVERVIEW) turnTo(VERDICTS);
         }
       } catch {
         if (stopped) return;
@@ -69,24 +69,24 @@ export function RunView({ id }: { id: string }) {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [id]);
+  }, [id, turnTo, current]);
 
   if (problem === "not-found") {
     return (
       <Notice title="Trial not found">
         This trial doesn&apos;t exist, or it belongs to someone else.{" "}
-        <Link href="/runs" className="book-link">Go to my trials</Link>.
+        <BookLink direction="back" href="/runs" className="book-link">Go to my trials</BookLink>.
       </Notice>
     );
   }
   if (problem === "signed-out") {
     return (
       <Notice title="You've been logged out">
-        <Link href="/login" className="book-link">Log in again</Link> to see this trial.
+        <BookLink href="/login" className="book-link">Log in again</BookLink> to see this trial.
       </Notice>
     );
   }
-  if (!data) return <p className="text-center text-ash italic">Loading…</p>;
+  if (!data) return <Notice title="The trial">Loading…</Notice>;
 
   const { run } = data;
   const byAgent = Object.fromEntries(data.outputs.map((o) => [o.agent, o])) as Partial<Record<AgentKey, OutputRow>>;
@@ -97,13 +97,13 @@ export function RunView({ id }: { id: string }) {
       label: "The trial",
       tab: "The trial",
       left: <Overview run={run} />,
-      right: <Contents byAgent={byAgent} onOpen={(agent) => setPage(pageOf(agent))} />,
+      right: <Contents byAgent={byAgent} onOpen={(agent) => turnTo(pageOf(agent))} />,
     },
     {
       id: "verdicts",
       label: "The verdicts",
       tab: "Verdicts",
-      across: <Verdicts byAgent={byAgent} onOpen={(agent) => setPage(pageOf(agent))} />,
+      ...verdictSpread(byAgent, (agent) => turnTo(pageOf(agent))),
     },
     ...JUDGE_KEYS.map((agent, i): Spread => ({
       id: agent,
@@ -135,7 +135,7 @@ export function RunView({ id }: { id: string }) {
           </p>
           <p className="mt-4 text-lg">Which argument convinced you? Turn back to any page to read it again.</p>
           <p className="mt-6">
-            <button type="button" className="book-link" onClick={() => setPage(VERDICTS)}>
+            <button type="button" className="book-link" onClick={() => turnTo(VERDICTS)}>
               Back to the verdicts
             </button>
           </p>
@@ -153,11 +153,11 @@ export function RunView({ id }: { id: string }) {
   return (
     <>
       {problem === "offline" && (
-        <p role="status" className="mx-auto mb-3 max-w-5xl border-l-2 border-gold bg-gold/10 px-4 py-2">
+        <p role="status" className="fixed inset-x-0 top-0 z-10 bg-iron-3 px-4 py-2 text-center">
           Lost connection. Retrying…
         </p>
       )}
-      <OpenBook spreads={spreads} index={page} onTurn={setPage} />
+      <OpenBook spreads={spreads} index={page} onTurn={turnTo} />
     </>
   );
 }
@@ -169,18 +169,12 @@ function fmt(iso: string) {
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <OpenBook
-      index={0}
-      onTurn={() => {}}
       spreads={[
         {
           id: "notice",
           label: title,
-          across: (
-            <div className="mx-auto max-w-lg py-10 text-center text-lg">
-              <h1 className="mb-3 font-display text-2xl tracking-wide">{title}</h1>
-              <p>{children}</p>
-            </div>
-          ),
+          left: <PageTitle>{title}</PageTitle>,
+          right: <p className="text-lg">{children}</p>,
         },
       ]}
     />
@@ -217,7 +211,7 @@ function Overview({ run }: { run: RunRow }) {
     "",
   ];
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex min-h-full flex-col">
       <PageTitle over={`${VERSION_INFO[run.version].name} · ${VERSION_INFO[run.version].llms}`}>{title}</PageTitle>
       {rest && <p className="mb-5 text-lg text-parchment-dim">{rest}</p>}
       <div role="status" className={`border-l-2 px-4 py-3 ${status.tone}`}>
@@ -323,7 +317,7 @@ function JudgeSeal({ agent, content }: { agent: JudgeKey; content: JudgeOutput |
 function VerdictText({ verdict }: { verdict: JudgeOutput["verdict"] }) {
   return (
     <p
-      className={`font-display text-2xl tracking-[0.06em] ${verdict === "NOT JUSTIFIED" ? "text-blood-bright" : "text-steel-bright"}`}
+      className={`font-display text-xl tracking-[0.04em] 2xl:text-2xl ${verdict === "NOT JUSTIFIED" ? "text-blood-bright" : "text-steel-bright"}`}
     >
       {verdict}
     </p>
@@ -332,45 +326,67 @@ function VerdictText({ verdict }: { verdict: JudgeOutput["verdict"] }) {
 
 const judgeAnswer = (o: OutputRow | undefined) => (o?.status === "ok" ? (o.content as JudgeOutput) : null);
 
-// Both pages: the three verdicts side by side, never combined.
-function Verdicts({ byAgent, onOpen }: { byAgent: ByAgent; onOpen: Open }) {
-  return (
-    <>
-      <PageTitle over="Each judge decided alone">What the judges decided</PageTitle>
-      <div className="grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-rule">
-        {JUDGE_KEYS.map((agent) => {
-          const output = byAgent[agent];
-          const content = judgeAnswer(output);
-          return (
-            <section key={agent} aria-label={AGENTS[agent].name} className="flex min-w-0 flex-col gap-4 md:px-6 md:first:pl-0 md:last:pr-0">
-              <div className="flex items-center gap-3">
-                <JudgeSeal agent={agent} content={content} />
-                <div className="min-w-0">
-                  <h2 className="font-display text-lg tracking-wide">{AGENTS[agent].name}</h2>
-                  <p className="text-sm text-parchment-dim italic">{AGENTS[agent].epithet}</p>
-                </div>
-              </div>
-              {content ? (
-                <>
-                  <VerdictText verdict={content.verdict} />
-                  <Passage title="Main rule used">{content.mainPrinciple}</Passage>
-                  <button type="button" onClick={() => onOpen(agent)} className="book-link w-fit py-1">
-                    Read the full ruling<span className="sr-only"> of {AGENTS[agent].name}</span> ▸
-                  </button>
-                </>
-              ) : (
-                <NoAnswer output={output} />
-              )}
-              {output && <p className="mt-auto text-sm break-words text-ash">Played by {output.model}</p>}
-            </section>
-          );
-        })}
-      </div>
-      <p className="mt-8 border-t border-rule pt-4 text-center text-lg text-parchment-dim italic">
-        These verdicts are separate. They are not combined. The judgment is yours.
-      </p>
-    </>
-  );
+// Four columns over the two pages: the three verdicts side by side, never
+// combined, and the reader's own judgment last.
+function verdictSpread(byAgent: ByAgent, onOpen: Open) {
+  const column = (agent: JudgeKey) => {
+    const output = byAgent[agent];
+    const content = judgeAnswer(output);
+    return (
+      <section key={agent} aria-label={AGENTS[agent].name} className="flex min-w-0 flex-col gap-4">
+        <div className="flex items-center gap-3 xl:min-h-20">
+          <JudgeSeal agent={agent} content={content} />
+          <div className="min-w-0">
+            <h2 className="font-display text-lg tracking-wide">{AGENTS[agent].name}</h2>
+            <p className="text-sm leading-snug text-parchment-dim italic">{AGENTS[agent].epithet}</p>
+          </div>
+        </div>
+        {content ? (
+          <>
+            <VerdictText verdict={content.verdict} />
+            <Passage title="Main rule used">{content.mainPrinciple}</Passage>
+            <button type="button" onClick={() => onOpen(agent)} className="book-link w-fit py-1 text-left">
+              Read the full ruling<span className="sr-only"> of {AGENTS[agent].name}</span> ▸
+            </button>
+          </>
+        ) : (
+          <NoAnswer output={output} />
+        )}
+        {output && <p className="text-sm break-words text-ash">Played by {output.model}</p>}
+      </section>
+    );
+  };
+  return {
+    left: (
+      <>
+        <PageTitle over="Each judge decided alone">What the judges decided</PageTitle>
+        <div className="grid gap-8 sm:grid-cols-2">
+          {column("judge_a")}
+          {column("judge_b")}
+        </div>
+      </>
+    ),
+    right: (
+      <>
+        {/* Keeps the third column level with the first two. */}
+        <div className="invisible wide-only" aria-hidden>
+          <PageTitle over="&nbsp;">&nbsp;</PageTitle>
+        </div>
+        <div className="grid gap-8 sm:grid-cols-2">
+          {column("judge_c")}
+          <section aria-label="Your judgment" className="border-t border-gold pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
+            <h2 className="font-display text-lg tracking-wide">And you?</h2>
+            <p className="mt-3 text-lg italic text-parchment-dim">
+              These verdicts are separate. They are not combined. The judgment is yours.
+            </p>
+            <button type="button" onClick={() => onOpen("jon_snow")} className="book-link mt-4 py-1 text-left">
+              Read what the lawyers said ▸
+            </button>
+          </section>
+        </div>
+      </>
+    ),
+  };
 }
 
 function Who({ agent, output, mark }: { agent: AgentKey; output: OutputRow | undefined; mark: React.ReactNode }) {

@@ -1,11 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CastGroup } from "@/frontend/components/Cast";
-import { OpenBook, PageTitle, type Spread } from "@/frontend/components/OpenBook";
+import { Imprint, OpenBook, PageTitle, type Spread } from "@/frontend/components/OpenBook";
 import { Scene } from "@/frontend/components/Scene";
 import { startRun } from "@/frontend/startRun";
+import { useGoTo, usePages } from "@/frontend/turnPage";
 import type { FieldErrors } from "@/shared/validate";
 import { validateChargeSheet } from "@/shared/validate";
 import type { ChargeSheet, TribunalVersion } from "@/shared/types";
@@ -37,13 +37,13 @@ const DETAILS_PAGE = 2;
 // The home page: the case, the choice of version, who takes part, and the
 // case details for people who want to read or change them.
 export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
-  const router = useRouter();
+  const goTo = useGoTo();
   const [sheet, setSheet] = useState<ChargeSheet>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [starting, setStarting] = useState<TribunalVersion | null>(null);
   const [aiReady, setAiReady] = useState<boolean | null>(null);
-  const [page, setPage] = useState(0);
+  const [page, setPage] = usePages();
 
   useEffect(() => {
     fetch("/api/status")
@@ -77,7 +77,7 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
     setStarting(version);
     const result = await startRun(check.value, version);
     if (result.ok) {
-      router.push(`/runs/${result.runId}`);
+      goTo(`/runs/${result.runId}`);
       return;
     }
     if (result.fieldErrors) {
@@ -133,7 +133,7 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
       label: "The case",
       tab: "The case",
       left: (
-        <div className="flex h-full flex-col">
+        <div className="flex min-h-full flex-col">
           <Scene className="mb-6 h-36 w-full border border-rule sm:h-48" />
           <PageTitle over={`Case ${sheet.caseId}`}>Was Jon Snow right to kill Daenerys?</PageTitle>
           <p className="text-lg text-parchment-dim">
@@ -151,7 +151,7 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
         </div>
       ),
       right: (
-        <div className="flex h-full flex-col">
+        <div className="flex min-h-full flex-col">
           <PageTitle>Choose who plays the parts</PageTitle>
           {notices}
           <div className="flex flex-col divide-y divide-rule border-y border-rule">
@@ -193,13 +193,14 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
         </>
       ),
       right: (
-        <>
+        <div className="flex min-h-full flex-col">
           <PageTitle>The three judges</PageTitle>
           <CastGroup title="Each decides alone" tone="text-gold" keys={JUDGE_KEYS} />
           <p className="mt-5 text-lg text-parchment-dim">
             No judge sees what another judge wrote. Their verdicts are never added up into one.
           </p>
-        </>
+          <Imprint />
+        </div>
       ),
     },
     {
