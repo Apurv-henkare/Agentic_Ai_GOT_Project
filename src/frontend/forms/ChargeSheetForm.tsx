@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import type { FieldErrors } from "@/shared/validate";
 import { validateChargeSheet } from "@/shared/validate";
-import type { ChargeSheet } from "@/shared/types";
+import type { ChargeSheet, TribunalVersion } from "@/shared/types";
+import { VERSION_INFO, VERSIONS } from "@/shared/types";
 
 type FieldDef = { key: keyof ChargeSheet; label: string; rows?: number };
 
@@ -22,12 +23,17 @@ const LONG: FieldDef[] = [
   { key: "evidenceRules", label: "Rules for using the facts", rows: 6 },
 ];
 
+const VERSION_TEXT: Record<TribunalVersion, string> = {
+  1: "The same AI model plays all four lawyers and all three judges.",
+  2: "Each lawyer and each judge is played by a different AI model.",
+};
+
 export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
   const router = useRouter();
   const [sheet, setSheet] = useState<ChargeSheet>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [starting, setStarting] = useState<TribunalVersion | null>(null);
   const [aiReady, setAiReady] = useState<boolean | null>(null);
   const [showDetails, setShowDetails] = useState(false);
 
@@ -45,9 +51,8 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   }
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
+  async function start(version: TribunalVersion) {
+    if (starting) return;
     setFormError(null);
 
     const check = validateChargeSheet(sheet);
@@ -58,12 +63,12 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
       return;
     }
 
-    setBusy(true);
+    setStarting(version);
     try {
       const res = await fetch("/api/runs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chargeSheet: check.value }),
+        body: JSON.stringify({ chargeSheet: check.value, version }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         runId?: string;
@@ -86,7 +91,7 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
     } catch {
       setFormError("Couldn't reach the server. Check your internet and try again.");
     }
-    setBusy(false);
+    setStarting(null);
   }
 
   const field = (f: FieldDef) => (
@@ -113,7 +118,7 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+    <form onSubmit={(e) => e.preventDefault()} noValidate className="flex flex-col gap-5">
       {aiReady === false && (
         <p role="status" className="border-l-2 border-gold bg-gold/10 px-4 py-3">
           <strong className="font-semibold">The AI service is not set up yet.</strong>{" "}
@@ -126,16 +131,30 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <button type="submit" disabled={busy || aiReady === false} className="btn-seal w-full text-base sm:w-auto">
-          {busy ? "Starting…" : "Start the tribunal"}
-        </button>
-        <span className="italic text-ash">
-          {aiReady === false ? "Waiting for the AI key." : "Takes about a minute or two."}
-        </span>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {VERSIONS.map((v) => (
+          <section key={v} aria-label={VERSION_INFO[v].name} className="sheet flex flex-col gap-2 p-5 sm:p-6">
+            <h2 className="font-display text-xl tracking-wide text-gold-bright">{VERSION_INFO[v].name}</h2>
+            <p className="text-lg">{VERSION_INFO[v].llms}</p>
+            <p className="mb-2 text-parchment-dim">{VERSION_TEXT[v]}</p>
+            <button
+              type="button"
+              onClick={() => start(v)}
+              disabled={starting !== null || aiReady === false}
+              className="btn-seal mt-auto w-full text-base"
+            >
+              {starting === v ? "Starting…" : `Start version ${v}`}
+            </button>
+          </section>
+        ))}
       </div>
+      <p className="italic text-ash">
+        {aiReady === false
+          ? "Waiting for the AI key."
+          : "The case, the roles and the rules are the same in both. Takes about a minute or two."}
+      </p>
 
-      <div className="sheet mt-4">
+      <div className="sheet">
         <button
           type="button"
           onClick={() => setShowDetails((v) => !v)}

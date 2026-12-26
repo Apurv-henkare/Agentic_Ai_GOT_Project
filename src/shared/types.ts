@@ -101,6 +101,15 @@ export type JudgeOutput = {
   doubt: string;
 };
 
+// Version 1: one LLM plays all 7. Version 2: 7 different LLMs.
+export const VERSIONS = [1, 2] as const;
+export type TribunalVersion = (typeof VERSIONS)[number];
+
+export const VERSION_INFO: Record<TribunalVersion, { name: string; llms: string }> = {
+  1: { name: "Version 1", llms: "One LLM plays all 7" },
+  2: { name: "Version 2", llms: "7 different LLMs" },
+};
+
 export type RunStatus = "running" | "completed" | "partial" | "failed";
 export type OutputStatus = "pending" | "running" | "ok" | "failed" | "skipped";
 
@@ -108,7 +117,8 @@ export type RunRow = {
   id: string;
   case_id: string;
   charge_sheet: ChargeSheet;
-  model: string;
+  version: TribunalVersion;
+  model: string | null; // the one LLM of version 1
   status: RunStatus;
   error: string | null;
   created_at: string;
@@ -118,6 +128,7 @@ export type RunRow = {
 export type OutputRow = {
   agent: AgentKey;
   role: Role;
+  model: string;
   status: OutputStatus;
   content: AdvocateOutput | JudgeOutput | null;
   error: string | null;

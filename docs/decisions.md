@@ -116,3 +116,10 @@ Each entry records what was decided, why, and when. Newest last.
 **Decision:** **Read more** opens the answer as a book with one short part per page (each reason or point, the best argument against with its reply, the doubt, and the closing). Pages turn with Back and Next, the arrow keys or a swipe. It is a native `<dialog>` with no new package. All the text is still there.
 **Why:** The user found the opened card unpleasant to read, because the whole answer appeared at once in a narrow column.
 **Replaces:** The fold-out part of D20. What each card shows first is unchanged.
+
+### D22 · 26 Dec 2026 · Two versions: one LLM, or 7 different LLMs
+
+**Decision:** The app offers version 1 (one LLM plays all 7) and version 2 (7 different LLMs, from 7 companies). The user picks with one of two start buttons. The version is stored on the run and the LLM on each output, and every card names its LLM. Migration `002_versions.sql` adds the columns; older runs become version 1. Hard rule 11 ("same model for all 7 calls") is replaced.
+**Why:** The instructor asked for both versions in the same repository and the same deployed app, with everything else the same.
+**How the 7 were picked:** Each was tried with the real Tyrion prompt. With the first settings, `mistral-5-flash` and `glm-5.3-flash` spent all 8,000 tokens on reasoning and returned an empty answer. With low reasoning effort Mistral gave valid answers; GLM broke the "exactly 3 points" rule twice, so `llama-4-maverick` took its place.
+**Changed for both versions:** The answer limit goes from 2,500 to 8,000 tokens, and every call asks for low reasoning effort, so the settings stay equal. Two of the 7 needed more than 2,500 tokens in the first test.

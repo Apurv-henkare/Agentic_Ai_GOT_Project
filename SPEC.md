@@ -1,6 +1,6 @@
 # The Tribunal: specification
 
-Version 1.0 · 20 December 2026 · Course: Agentic Software Engineering (Plaksha University)
+Spec 2.0 · 26 December 2026 (first written 20 December 2026) · Course: Agentic Software Engineering (Plaksha University)
 
 This document turns the intent of the project into precise, checkable decisions. Every rule here can be verified by reading the code, running a test, or using the app. Decisions and their reasons are logged in [docs/decisions.md](docs/decisions.md).
 
@@ -14,18 +14,19 @@ The first case is TRB-JS-001: was Jon Snow justified in killing Daenerys Targary
 
 ## 2. Scope
 
-**In scope (v1)**
+**In scope**
 
 - Sign up, log in, and log out (email and password).
 - Submit a charge sheet in the agreed format (pre-filled with TRB-JS-001, editable).
 - Run 4 advocates, then 3 judges, as 7 separate one-shot LLM calls through OpenRouter.
+- Two versions of the tribunal in the same app: version 1 uses one LLM for all 7 participants, version 2 uses 7 different LLMs. Everything else is the same (section 5).
 - Show live progress for each of the 7 agents.
 - Show the 4 arguments and the 3 verdicts side by side.
 - Show every failure as a failure.
 - Keep a history of the user's own runs.
 - Deploy publicly on Vercel. Public GitHub repository with its audit trail.
 
-**Out of scope (v1)**
+**Out of scope**
 
 - Agents talking to each other, multi-round debate, or rebuttals.
 - Any combined, majority, or "overall" verdict.
@@ -40,7 +41,7 @@ The first case is TRB-JS-001: was Jon Snow justified in killing Daenerys Targary
 | Visitor | Not logged in | See the login and sign-up page only |
 | User | Logged in | Start runs (within the rate limit), see **only their own** runs |
 
-There is no admin role in v1.
+There is no admin role.
 
 ## 4. The charge sheet (input)
 
@@ -74,7 +75,26 @@ Seven agents, each defined by a profile file in [prompts/](prompts/). Profile te
 | `judge_b` | Judge B: harm and liberty (Mill) | Judge | [prompts/judges/judge-b-mill.md](prompts/judges/judge-b-mill.md) |
 | `judge_c` | Judge C: power and responsibility (Arendt) | Judge | [prompts/judges/judge-c-arendt.md](prompts/judges/judge-c-arendt.md) |
 
-All 7 calls use **the same model**, set by `OPENROUTER_MODEL`. The model used is stored on each run.
+**The two versions.** The user picks one when starting a run. Only the LLMs differ: prompts, charge sheet, protocol, formats, checks and call settings are the same.
+
+| Version | LLMs |
+|---|---|
+| 1 | One LLM plays all 7 participants, set by `OPENROUTER_MODEL` |
+| 2 | 7 different LLMs, one per participant, listed in [src/backend/llm/models.ts](src/backend/llm/models.ts) |
+
+Version 2 uses:
+
+| Participant | LLM |
+|---|---|
+| Jon Snow | `openai/gpt-6-luna` |
+| Tyrion Lannister | `anthropic/claude-haiku-5.5` |
+| Daenerys Targaryen | `google/gemini-3.8-flash` |
+| Grey Worm | `mistralai/mistral-5-flash` |
+| Judge A | `deepseek/deepseek-v4.1-flash` |
+| Judge B | `qwen/qwen4-35b-a3b` |
+| Judge C | `meta-llama/llama-4-maverick` |
+
+A test checks that the 7 are all different. The version is stored on each run, and the LLM on each output. Every call asks for at most 8,000 tokens and low reasoning effort.
 
 ## 6. Run protocol
 
@@ -198,8 +218,8 @@ Next.js API routes on Vercel (Node.js runtime)
 
 | Method and path | Purpose | Success | Errors |
 |---|---|---|---|
-| `POST /api/runs` | Start a run. Body: the charge sheet. | `201 { runId }` | `400` invalid input · `401` no session · `409` run in progress · `429` rate limit · `503` AI service not set up |
-| `GET /api/runs` | List own runs, newest first (up to 50), with each judge's verdict listed separately | `200 { runs: [ { id, caseId, status, createdAt, finishedAt, verdicts } ] }` | `401` |
+| `POST /api/runs` | Start a run. Body: `{ chargeSheet, version }`, version is `1` or `2`. | `201 { runId }` | `400` invalid input · `401` no session · `409` run in progress · `429` rate limit · `503` AI service not set up |
+| `GET /api/runs` | List own runs, newest first (up to 50), with each judge's verdict listed separately | `200 { runs: [ { id, caseId, version, status, createdAt, finishedAt, verdicts } ] }` | `401` |
 | `GET /api/runs/:id` | One run with its 7 outputs | `200 { run, outputs }` | `401` · `404` not found or not yours |
 | `GET /api/status` | Whether runs can start (never returns the key) | `200 { aiReady }` | `401` |
 
@@ -211,7 +231,7 @@ Next.js API routes on Vercel (Node.js runtime)
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + server | Public key, safe in the browser because RLS protects data |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Writes runs and outputs |
 | `OPENROUTER_API_KEY` | Server only | LLM calls |
-| `OPENROUTER_MODEL` | Server only | One model id for all 7 calls |
+| `OPENROUTER_MODEL` | Server only | The one LLM of version 1. Version 2's list is in the code, because it is not a secret |
 | `RUNS_PER_HOUR` | Server only | Rate limit, default 5 |
 
 ## 11. Data model
@@ -222,7 +242,8 @@ runs
   user_id       uuid  not null, references auth.users
   case_id       text  not null
   charge_sheet  jsonb not null
-  model         text  not null
+  version       smallint not null default 1, check in (1, 2)
+  model         text            the one LLM of version 1; empty for version 2
   status        text  not null  check in (running, completed, partial, failed)
   error         text
   created_at    timestamptz not null default now()
@@ -233,6 +254,7 @@ outputs
   run_id        uuid  not null, references runs on delete cascade
   agent         text  not null  check in (jon_snow, tyrion, daenerys, grey_worm, judge_a, judge_b, judge_c)
   role          text  not null  check in (advocate, judge)
+  model         text  not null  the LLM that played this participant
   status        text  not null  check in (pending, running, ok, failed, skipped)
   content       jsonb           the validated output, only when status = ok
   raw           text            the model's raw answer
@@ -250,9 +272,9 @@ Row Level Security is on for both tables. `select` is allowed when the run belon
 
 1. Visitor opens the site → redirected to `/login`.
 2. Logs in, or switches to "Create account" and signs up → lands on `/` (new run).
-3. Reviews the pre-filled charge sheet, edits it if they want, clicks **Start the tribunal**.
+3. Reviews the pre-filled charge sheet, edits it if they want, clicks **Start version 1** or **Start version 2**.
    - Invalid field → message next to the field, nothing sent.
-   - Over the rate limit or a run already running → message above the button, nothing started.
+   - Over the rate limit or a run already running → message above the buttons, nothing started.
 4. Goes to `/runs/:id` and watches progress for the 7 agents.
 5. When it ends, reads the 4 arguments and the 3 verdicts side by side.
    - An advocate failed → red notice at the top: "This run failed: no verdicts were produced." Failed advocate card shows the reason. Judges show "Not run".
@@ -262,23 +284,24 @@ Row Level Security is on for both tables. `select` is allowed when the run belon
 
 ### 12.2 Information hierarchy on `/runs/:id`
 
-1. **First:** run status line (Running / Completed / Partly failed / Failed) and the case question.
+1. **First:** the version, run status line (Running / Completed / Partly failed / Failed) and the case question.
 2. **Next:** the 3 verdict columns, side by side on wide screens, stacked on narrow screens, always in the order A, B, C. Each column shows the judge name and lens, the verdict word large, then main principle. Reasons, strongest objection and doubt open with **Read more**.
 3. **Then:** the 4 advocate arguments, defence on the left, prosecution on the right. Each card shows the position; the points, strongest point against, doubt and closing open with **Read more**.
    **Read more** opens the answer as a book: one part per page, turned with Back and Next, the arrow keys or a swipe.
-4. **Last:** run details (model, time started, time finished).
+   Every card names the LLM that played that participant.
+4. **Last:** run details (version, time started, time finished).
 5. A fixed line under the verdicts: "These verdicts are separate. They are not combined. The judgment is yours."
 
 ### 12.3 Interaction model
 
-The user can only: fill the charge sheet, start a run, open a past run, start a new run, open **Read more** on a card and turn its pages, log in, sign up, log out. No other controls.
+The user can only: fill the charge sheet, start a run in version 1 or 2, open a past run, start a new run, open **Read more** on a card and turn its pages, log in, sign up, log out. No other controls.
 
 ### 12.4 Feedback
 
 | State | What the user sees |
 |---|---|
 | AI service not set up | Notice on the home page: "The AI service is not set up yet." The start button explains why it can't run |
-| Run starting | Button shows "Starting…" and cannot be clicked twice |
+| Run starting | The clicked button shows "Starting…" and neither button can be clicked |
 | Agent pending | Grey "Waiting" |
 | Agent running | "Working…" with a spinner |
 | Agent ok | Green "Done" |
@@ -301,5 +324,6 @@ The user can only: fill the charge sheet, start a run, open a past run, start a 
 | 8 | User A cannot see user B's runs | Two accounts; `GET /api/runs/:id` for the other user's run returns `404` |
 | 9 | The rate limit works | The run over `RUNS_PER_HOUR` returns `429` |
 | 10 | No secret is in the repository or the browser | Search the repo and the built client bundle for the key names' values |
+| 11 | Both versions run in the same app: version 1 with one LLM, version 2 with 7 different LLMs | Unit tests on the model lists; one real run of each; each card names its LLM |
 
 Results of each check are recorded in [docs/verification.md](docs/verification.md).

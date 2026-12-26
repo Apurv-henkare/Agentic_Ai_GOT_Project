@@ -2,6 +2,7 @@
 // interfaces below, so tests can drive it without a network or database.
 
 import type { CallModel } from "@/backend/llm/openrouter";
+import type { ModelMap } from "@/backend/llm/models";
 import type { PromptLibrary } from "@/backend/tribunal/promptFiles";
 import { buildAdvocateMessages, buildJudgeMessages } from "@/backend/tribunal/promptText";
 import { parseAdvocateOutput, parseJudgeOutput } from "@/shared/validate";
@@ -26,6 +27,7 @@ export type RunStore = {
 export type RunDeps = {
   sheet: ChargeSheet;
   library: PromptLibrary;
+  models: ModelMap;
   callModel: CallModel;
   store: RunStore;
 };
@@ -39,7 +41,7 @@ async function runAgent<T extends AdvocateOutput | JudgeOutput>(
   deps: RunDeps,
 ): Promise<Outcome<T>> {
   await deps.store.markRunning(agent);
-  const result = await deps.callModel(messages);
+  const result = await deps.callModel(messages, deps.models[agent]);
   if (!result.ok) {
     await deps.store.saveFailed(agent, result.error, result.raw);
     return { ok: false, error: result.error };

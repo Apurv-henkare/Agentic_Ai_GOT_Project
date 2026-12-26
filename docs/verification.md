@@ -18,6 +18,7 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
 | 8 | User A cannot see user B's runs | ✅ Code and database rules passed · ⏳ two-account test pending |
 | 9 | The rate limit works | ✅ Code reviewed · ⏳ live test pending (needs the key) |
 | 10 | No secret is in the repository or the browser | ✅ Passed |
+| 11 | Both versions run in the same app | ✅ Unit tests and real LLM runs passed · ⏳ runs saved through the app pending (needs migration 002) |
 
 ## Details
 
@@ -111,7 +112,15 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
   - The service role key value is in no tracked file, nowhere in the history, and not in the browser bundle.
   - Neither secret name appears in the browser bundle.
   - `.env` was never committed.
-- The OpenRouter key was not set yet. Run the same check again after it is added.
+- **26 Dec 2026:** run again with the OpenRouter key set, on the tracked files, the history and the browser files: passed.
+
+### 11 · Two versions (26 Dec 2026)
+
+- **How:** `npm test`, then full runs of the real tribunal code with the real LLMs, not saved to the database.
+- **Unit tests:** passed. Version 1 sends all 7 calls to one LLM. Version 2 sends each call to its own LLM and all 7 differ. Both versions send exactly the same prompts. Only `1` and `2` are accepted as a version.
+- **Real runs:** version 1 completed 1 of 1. Version 2 completed 2 of 3, in 17 and 29 seconds. In the third, `claude-haiku-5.5` returned invalid JSON as Tyrion; the run ended as `failed` and the 3 judges were `skipped`, as the spec requires.
+- **How often answers are invalid:** 64 more single calls with the Tyrion prompt gave 63 valid answers. OpenRouter's JSON mode was tried in 44 of them and did not clearly help, so it is not used.
+- **Pending:** one run of each version through the app, after migration `002_versions.sql` is applied.
 
 ## Other checks run
 

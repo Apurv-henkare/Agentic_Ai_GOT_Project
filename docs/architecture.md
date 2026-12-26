@@ -26,9 +26,9 @@ How The Tribunal is put together. The rules behind it are in [SPEC.md](../SPEC.m
 | API | 4 routes; each checks the session first | `src/app/api/` |
 | Back end | The tribunal run, the LLM call, database access, login checks, limits | `src/backend/` |
 | Shared | Types and Zod validation used by both sides | `src/shared/` |
-| Database | Supabase Postgres: `runs` and `outputs` tables | `supabase/migrations/001_init.sql` |
+| Database | Supabase Postgres: `runs` and `outputs` tables | `supabase/migrations/` (`001_init.sql`, `002_versions.sql`) |
 | Login | Supabase Auth, email and password | `src/proxy.ts`, `src/backend/auth/session.ts` |
-| LLM provider | OpenRouter, one model for all 7 calls | `src/backend/llm/openrouter.ts` |
+| LLM provider | OpenRouter. Version 1: one LLM for all 7 calls. Version 2: 7 different LLMs | `src/backend/llm/openrouter.ts`, `src/backend/llm/models.ts` |
 | Agent profiles | Text from the course asset pack | `prompts/` |
 | Host | Vercel (Next.js, Node.js runtime) | `next.config.ts` |
 
@@ -76,8 +76,8 @@ Each of the 7 calls is a single request with a 90-second timeout and no retries.
 ## Data model
 
 ```
-runs     id · user_id · case_id · charge_sheet (json) · model · status · error · created_at · finished_at
-outputs  id · run_id · agent · role · status · content (json, only when ok) · raw · error · started_at · finished_at
+runs     id · user_id · case_id · charge_sheet (json) · version · model (version 1) · status · error · created_at · finished_at
+outputs  id · run_id · agent · role · model · status · content (json, only when ok) · raw · error · started_at · finished_at
          one row per agent per run (7 rows)
 ```
 

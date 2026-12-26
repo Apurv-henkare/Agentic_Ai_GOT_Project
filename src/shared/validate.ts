@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { AdvocateOutput, ChargeSheet, JudgeOutput } from "@/shared/types";
+import type { AdvocateOutput, ChargeSheet, JudgeOutput, TribunalVersion } from "@/shared/types";
+import { VERSIONS } from "@/shared/types";
 
 // ---------- Charge sheet (SPEC.md section 4) ----------
 
@@ -110,4 +111,9 @@ export function parseAdvocateOutput(raw: string): ParseResult<AdvocateOutput> {
 
 export function parseJudgeOutput(raw: string): ParseResult<JudgeOutput> {
   return parseWith(judgeOutputSchema, raw);
+}
+
+// The version comes from the request body, so check it like any input.
+export function isVersion(value: unknown): value is TribunalVersion {
+  return z.literal(VERSIONS).safeParse(value).success;
 }
