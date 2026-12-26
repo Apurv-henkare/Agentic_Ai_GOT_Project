@@ -30,7 +30,8 @@ src/app/api/           POST+GET /api/runs, GET /api/runs/[id], GET /api/status
 src/frontend/          BROWSER: components/ (Header, Emblems, Book, Cast, Scene,
                        Backdrop),
                        forms/ (LoginForm, ChargeSheetForm), views/ (RunView, RunList), supabaseBrowser.ts
-src/backend/           SERVER ONLY: tribunal/ (orchestrator, promptText, promptFiles),
+src/backend/           SERVER ONLY: tribunal/ (orchestrator, promptText, promptFiles,
+                       answerShapes),
                        llm/ (openrouter, models), database/ (adminClient, serverClient, runStore),
                        auth/ (session, rateLimit)
 src/shared/            used by both: types.ts, validate.ts (Zod), env.ts (public values)

@@ -115,7 +115,7 @@ A test checks that the 7 are all different. The version is stored on each run, a
 
 ## 7. Output formats and validation
 
-Each agent is told to answer with **one JSON object only**. The back end parses it and validates it with Zod. If the answer is not valid JSON, or breaks any rule below, that agent's output is `failed` with the reason stored. One surrounding Markdown code fence (```json … ```) is removed before parsing, because models often add it; any other text around the JSON is a failure. Extra keys are ignored and not stored; the required keys are checked as listed. **An invalid answer is never shown as if it were valid, and the app never fills in a missing part.**
+Each agent is told to answer with **one JSON object only**. The back end parses it and validates it with Zod. If the answer is not valid JSON, or breaks any rule below, that agent's output is `failed` with the reason stored. One surrounding Markdown code fence (```json … ```) is removed before parsing, because models often add it; any other text around the JSON is a failure. Extra keys are ignored and not stored; the required keys are checked as listed. Every call also sends the answer shape as a JSON schema (OpenRouter structured output, [answerShapes.ts](src/backend/tribunal/answerShapes.ts)), so the model fills in every part. The checks below still decide what is valid. **An invalid answer is never shown as if it were valid, and the app never fills in a missing part.**
 
 ### 7.1 Advocate output
 

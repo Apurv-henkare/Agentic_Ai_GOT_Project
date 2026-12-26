@@ -183,6 +183,22 @@ describe("the two versions", () => {
   });
 });
 
+describe("answer shapes sent to the LLM", () => {
+  it("ask for exactly the parts the checks require", async () => {
+    const shapes: Partial<Record<AgentKey, unknown>> = {};
+    const call: CallModel = async (messages, _model, shape) => {
+      const agent = agentOf(messages);
+      shapes[agent] = [...shape.schema.required].sort();
+      return { ok: true, raw: JSON.stringify(agent.startsWith("judge_") ? goodJudge : goodAdvocate) };
+    };
+    await runTribunal({ sheet, library, models, callModel: call, store: memoryStore().store });
+    for (const agent of AGENT_KEYS) {
+      const sample = agent.startsWith("judge_") ? goodJudge : goodAdvocate;
+      expect(shapes[agent]).toEqual(Object.keys(sample).sort());
+    }
+  });
+});
+
 describe("charge sheet file", () => {
   it("parses prompts/charge-sheet.md into all eight fields", () => {
     const parsed = parseChargeSheetMarkdown(readFileSync("prompts/charge-sheet.md", "utf8"));

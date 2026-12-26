@@ -4,6 +4,7 @@
 import type { CallModel } from "@/backend/llm/openrouter";
 import type { ModelMap } from "@/backend/llm/models";
 import type { PromptLibrary } from "@/backend/tribunal/promptFiles";
+import { ADVOCATE_SHAPE, JUDGE_SHAPE, type AnswerShape } from "@/backend/tribunal/answerShapes";
 import { buildAdvocateMessages, buildJudgeMessages } from "@/backend/tribunal/promptText";
 import { parseAdvocateOutput, parseJudgeOutput } from "@/shared/validate";
 import type {
@@ -37,11 +38,12 @@ type Outcome<T> = { ok: true; value: T } | { ok: false; error: string };
 async function runAgent<T extends AdvocateOutput | JudgeOutput>(
   agent: AgentKey,
   messages: Parameters<CallModel>[0],
+  shape: AnswerShape,
   parse: (raw: string) => { ok: true; value: T } | { ok: false; error: string },
   deps: RunDeps,
 ): Promise<Outcome<T>> {
   await deps.store.markRunning(agent);
-  const result = await deps.callModel(messages, deps.models[agent]);
+  const result = await deps.callModel(messages, deps.models[agent], shape);
   if (!result.ok) {
     await deps.store.saveFailed(agent, result.error, result.raw);
     return { ok: false, error: result.error };
@@ -64,6 +66,7 @@ export async function runTribunal(deps: RunDeps): Promise<RunStatus> {
         runAgent(
           key,
           buildAdvocateMessages(library.profiles[key], sheet, library.advocateFormat),
+          ADVOCATE_SHAPE,
           parseAdvocateOutput,
           deps,
         ),
@@ -95,6 +98,7 @@ export async function runTribunal(deps: RunDeps): Promise<RunStatus> {
         runAgent(
           key,
           buildJudgeMessages(library.profiles[key], sheet, advocates, library.judgeFormat),
+          JUDGE_SHAPE,
           parseJudgeOutput,
           deps,
         ),

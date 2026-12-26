@@ -123,3 +123,8 @@ Each entry records what was decided, why, and when. Newest last.
 **Why:** The instructor asked for both versions in the same repository and the same deployed app, with everything else the same.
 **How the 7 were picked:** Each was tried with the real Tyrion prompt. With the first settings, `mistral-5-flash` and `glm-5.3-flash` spent all 8,000 tokens on reasoning and returned an empty answer. With low reasoning effort Mistral gave valid answers; GLM broke the "exactly 3 points" rule twice, so `llama-4-maverick` took its place.
 **Changed for both versions:** The answer limit goes from 2,500 to 8,000 tokens, and every call asks for low reasoning effort, so the settings stay equal. Two of the 7 needed more than 2,500 tokens in the first test.
+
+### D23 · 26 Dec 2026 · Send the answer shape with every call
+
+**Decision:** Each call sends its answer shape as a JSON schema (structured output), the same way in both versions. There are still no retries, and the Zod checks are unchanged: they decide whether an answer is valid.
+**Why:** A version 1 trial failed in the app. `claude-haiku-5.5`, as Grey Worm, closed its answer after 3 points and left out the last three parts. An earlier test run failed on the same LLM. With the shape sent, the same prompt gave 30 valid answers out of 30.
