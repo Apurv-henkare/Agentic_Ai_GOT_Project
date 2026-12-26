@@ -42,6 +42,9 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { aiReady?: boolean } | null) => setAiReady(d?.aiReady ?? null))
       .catch(() => setAiReady(null));
+    // Next.js keeps this page in memory after leaving it. Switch the start
+    // buttons back on, so they work when the user comes back.
+    return () => setStarting(null);
   }, []);
 
   const edited = (Object.keys(initial) as (keyof ChargeSheet)[]).some((k) => sheet[k] !== initial[k]);
