@@ -282,19 +282,27 @@ Row Level Security is on for both tables. `select` is allowed when the run belon
 6. Can open `/runs` to see past runs, or start a new one.
 7. Logs out from the header → back to `/login`.
 
-### 12.2 Information hierarchy on `/runs/:id`
+### 12.2 The site is a book
 
-1. **First:** the version, run status line (Running / Completed / Partly failed / Failed) and the case question.
-2. **Next:** the 3 verdict columns, side by side on wide screens, stacked on narrow screens, always in the order A, B, C. Each column shows the judge name and lens, the verdict word large, then main principle. Reasons, strongest objection and doubt open with **Read more**.
-3. **Then:** the 4 advocate arguments, defence on the left, prosecution on the right. Each card shows the position; the points, strongest point against, doubt and closing open with **Read more**.
-   **Read more** opens the answer as a book: one part per page, turned with Back and Next, the arrow keys or a swipe.
-   Every card names the LLM that played that participant.
-4. **Last:** run details (version, time started, time finished).
-5. A fixed line under the verdicts: "These verdicts are separate. They are not combined. The judgment is yours."
+Every page is an open book: two facing pages on wide screens, one after the other on narrow screens. Bookmarks at the top jump to a part. Back and Next stay in view at the bottom with the page number; the arrow keys and a swipe also turn pages. All text of every valid answer is shown in full.
+
+**Home (`/`), 3 openings:** the case with the two versions to choose from · who takes part · the case details (editable).
+
+**A trial (`/runs/:id`), 10 openings:**
+
+1. **The trial.** Left: version, case question, run status (Running / Completed / Partly failed / Failed), run details. Right: the 7 participants with their LLM and progress; each opens its own page. When a trial the user is watching ends with verdicts, the book turns to the verdicts by itself.
+2. **The verdicts**, across both pages: 3 columns side by side on wide screens, stacked on narrow screens, always in the order A, B, C. Each shows the judge name and lens, the verdict word large, the main principle and the LLM. A fixed line under them: "These verdicts are separate. They are not combined. The judgment is yours."
+3. **Judges A, B and C**, one opening each: the full ruling.
+4. **The four lawyers**, one opening each, defence first: the full argument.
+5. **What next.** Offers the same case in the other version. If the user already has a completed trial of that case number in the other version, it lists each judge's verdict in both trials, one row per judge, with no total. After a failed trial it offers to start the same version again.
+
+A failed or skipped participant's page shows the reason instead of an answer.
+
+**My trials (`/runs`):** newest first, 5 to a page.
 
 ### 12.3 Interaction model
 
-The user can only: fill the charge sheet, start a run in version 1 or 2, open a past run, start a new run, open **Read more** on a card and turn its pages, log in, sign up, log out. No other controls.
+The user can only: fill the charge sheet, start a run in version 1 or 2 (from the home page or the end of a trial), open a past run, start a new run, turn the pages of the book, log in, sign up, log out. No other controls.
 
 ### 12.4 Feedback
 

@@ -8,7 +8,7 @@ function Torch({ x }: { x: number }) {
       <path d="M-2 8h4l-1 24h-2z" fill="#3a3125" />
       <path
         d="M0-14c5 6 7 10 5 15-1 4-3 6-5 6s-4-2-5-6c-2-5 0-9 5-15z"
-        fill="var(--gold-bright)"
+        fill="#d4a85c"
         className="torch-flame"
       />
     </g>

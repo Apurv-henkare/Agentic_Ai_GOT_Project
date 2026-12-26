@@ -158,7 +158,7 @@ export function Seal({
         textAnchor="middle"
         fontFamily="var(--font-cinzel), serif"
         fontSize="16"
-        fill="var(--parchment)"
+        fill={tone === "ash" ? "var(--parchment)" : "#f6ead0"}
       >
         {letter}
       </text>

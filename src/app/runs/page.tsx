@@ -5,14 +5,8 @@ export const metadata: Metadata = { title: "My trials · The Tribunal" };
 
 export default function RunsPage() {
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
-      <h1 className="torchlit font-display text-3xl tracking-wide">My trials</h1>
-      <p className="mt-2 text-parchment-dim">
-        Every trial you started, newest first. Click one to read it.
-      </p>
-      <div className="mt-8">
-        <RunList />
-      </div>
+    <main className="w-full flex-1 px-1 py-6 sm:px-6 sm:py-8">
+      <RunList />
     </main>
   );
 }

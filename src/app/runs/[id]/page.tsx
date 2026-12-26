@@ -8,10 +8,10 @@ export const metadata: Metadata = { title: "Trial · The Tribunal" };
 // Suspense boundary (Next.js 16 with Cache Components).
 export default function RunPage({ params }: PageProps<"/runs/[id]">) {
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
-      <Suspense fallback={<p className="italic text-ash">Loading…</p>}>
+    <main className="w-full flex-1 px-1 py-6 sm:px-6 sm:py-8">
+      <Suspense fallback={<p className="text-center italic text-ash">Loading…</p>}>
         {params.then(({ id }) => (
-          <RunView id={id} />
+          <RunView key={id} id={id} />
         ))}
       </Suspense>
     </main>

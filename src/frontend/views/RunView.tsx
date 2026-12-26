@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Book, type BookPage } from "@/frontend/components/Book";
-import { AgentEmblem, FlameEmblem, Seal, SwordEmblem } from "@/frontend/components/Emblems";
+import { AgentEmblem, Seal } from "@/frontend/components/Emblems";
+import { OpenBook, PageTitle, Passage, type Spread } from "@/frontend/components/OpenBook";
+import { LastPage } from "@/frontend/views/LastPage";
 import type {
   AdvocateKey,
   AdvocateOutput,
@@ -16,19 +17,26 @@ import type {
 } from "@/shared/types";
 import { ADVOCATE_KEYS, AGENTS, JUDGE_KEYS, VERSION_INFO } from "@/shared/types";
 
-type RunData = {
-  run: RunRow;
-  outputs: OutputRow[];
-};
+type RunData = { run: RunRow; outputs: OutputRow[] };
 
 const POLL_MS = 2000;
+
+// The pages of a trial, in order.
+const OVERVIEW = 0;
+const VERDICTS = 1;
+const pageOf = (agent: AgentKey) =>
+  agent.startsWith("judge_")
+    ? 2 + JUDGE_KEYS.indexOf(agent as JudgeKey)
+    : 2 + JUDGE_KEYS.length + ADVOCATE_KEYS.indexOf(agent as AdvocateKey);
 
 export function RunView({ id }: { id: string }) {
   const [data, setData] = useState<RunData | null>(null);
   const [problem, setProblem] = useState<"not-found" | "signed-out" | "offline" | null>(null);
+  const [page, setPage] = useState(OVERVIEW);
 
   useEffect(() => {
     let stopped = false;
+    let watched = false;
     let timer: ReturnType<typeof setTimeout>;
 
     async function poll() {
@@ -42,7 +50,14 @@ export function RunView({ id }: { id: string }) {
         if (stopped) return;
         setData(next);
         setProblem(null);
-        if (next.run.status === "running") timer = setTimeout(poll, POLL_MS);
+        if (next.run.status === "running") {
+          watched = true;
+          timer = setTimeout(poll, POLL_MS);
+        } else if (watched && next.run.status !== "failed") {
+          // The user watched it finish: turn to the verdicts, unless they
+          // already turned to another page.
+          setPage((p) => (p === OVERVIEW ? VERDICTS : p));
+        }
       } catch {
         if (stopped) return;
         setProblem("offline");
@@ -60,84 +75,90 @@ export function RunView({ id }: { id: string }) {
     return (
       <Notice title="Trial not found">
         This trial doesn&apos;t exist, or it belongs to someone else.{" "}
-        <Link href="/runs" className="text-gold-bright underline underline-offset-4">
-          Go to my trials
-        </Link>
-        .
+        <Link href="/runs" className="book-link">Go to my trials</Link>.
       </Notice>
     );
   }
   if (problem === "signed-out") {
     return (
-      <Notice title="You&apos;ve been logged out">
-        <Link href="/login" className="text-gold-bright underline underline-offset-4">
-          Log in again
-        </Link>{" "}
-        to see this trial.
+      <Notice title="You've been logged out">
+        <Link href="/login" className="book-link">Log in again</Link> to see this trial.
       </Notice>
     );
   }
-  if (!data) return <p className="italic text-ash">Loading…</p>;
+  if (!data) return <p className="text-center text-ash italic">Loading…</p>;
 
-  const byAgent = Object.fromEntries(data.outputs.map((o) => [o.agent, o])) as Record<AgentKey, OutputRow>;
   const { run } = data;
+  const byAgent = Object.fromEntries(data.outputs.map((o) => [o.agent, o])) as Partial<Record<AgentKey, OutputRow>>;
+
+  const spreads: Spread[] = [
+    {
+      id: "overview",
+      label: "The trial",
+      tab: "The trial",
+      left: <Overview run={run} />,
+      right: <Contents byAgent={byAgent} onOpen={(agent) => setPage(pageOf(agent))} />,
+    },
+    {
+      id: "verdicts",
+      label: "The verdicts",
+      tab: "Verdicts",
+      across: <Verdicts byAgent={byAgent} onOpen={(agent) => setPage(pageOf(agent))} />,
+    },
+    ...JUDGE_KEYS.map((agent, i): Spread => ({
+      id: agent,
+      label: AGENTS[agent].name,
+      tab: i === 0 ? "Judges" : undefined,
+      ...judgeSpread(agent, byAgent[agent]),
+    })),
+    ...ADVOCATE_KEYS.map((agent, i): Spread => ({
+      id: agent,
+      label: AGENTS[agent].name,
+      tab: i === 0 ? "Lawyers" : undefined,
+      ...advocateSpread(agent, byAgent[agent]),
+    })),
+    {
+      id: "end",
+      label: "What next",
+      tab: "What next",
+      left: run.status === "failed" ? (
+        <>
+          <PageTitle over="The end of the trial">No verdicts this time</PageTitle>
+          <p className="text-lg">{run.error ?? "This run failed before the judges could decide."}</p>
+          <p className="mt-4 text-lg">A failure is never shown as a verdict.</p>
+        </>
+      ) : (
+        <>
+          <PageTitle over="The end of the trial">The judgment is yours</PageTitle>
+          <p className="text-lg">
+            The lawyers argued and each judge ruled alone. Their verdicts are separate and are not combined.
+          </p>
+          <p className="mt-4 text-lg">Which argument convinced you? Turn back to any page to read it again.</p>
+          <p className="mt-6">
+            <button type="button" className="book-link" onClick={() => setPage(VERDICTS)}>
+              Back to the verdicts
+            </button>
+          </p>
+        </>
+      ),
+      right:
+        run.status === "running" ? (
+          <p className="text-lg text-ash italic">The trial is still running. Come back here when it ends.</p>
+        ) : (
+          <LastPage run={run} />
+        ),
+    },
+  ];
 
   return (
-    <article className="flex flex-col gap-10">
+    <>
       {problem === "offline" && (
-        <p role="status" className="border-l-2 border-gold bg-gold/10 px-4 py-2 text-[0.95rem]">
+        <p role="status" className="mx-auto mb-3 max-w-5xl border-l-2 border-gold bg-gold/10 px-4 py-2">
           Lost connection. Retrying…
         </p>
       )}
-
-      <StatusLine run={run} />
-
-      <section aria-labelledby="verdicts">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
-          <h2 id="verdicts" className="font-display text-xl tracking-wider text-gold-bright">
-            What the judges decided
-          </h2>
-          <span className="text-sm italic text-ash">Each judge decided alone</span>
-        </div>
-        <div className="grid gap-5 lg:grid-cols-3">
-          {JUDGE_KEYS.map((k) => (
-            <VerdictCard key={k} agent={k} output={byAgent[k]} />
-          ))}
-        </div>
-        <p className="mt-5 text-center italic text-parchment-dim">
-          These verdicts are separate. They are not combined. The judgment is yours.
-        </p>
-      </section>
-
-      <div className="ornament text-xs" aria-hidden>
-        ◆
-      </div>
-
-      <section aria-labelledby="arguments">
-        <h2 id="arguments" className="mb-4 font-display text-xl tracking-wider text-gold-bright">
-          What the lawyers said
-        </h2>
-        <div className="grid gap-5 md:grid-cols-2">
-          <div className="flex flex-col gap-5">
-            <SideTitle side="Defence" />
-            {ADVOCATE_KEYS.slice(0, 2).map((k) => (
-              <AdvocateCard key={k} agent={k} output={byAgent[k]} />
-            ))}
-          </div>
-          <div className="flex flex-col gap-5">
-            <SideTitle side="Prosecution" />
-            {ADVOCATE_KEYS.slice(2).map((k) => (
-              <AdvocateCard key={k} agent={k} output={byAgent[k]} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <footer className="border-t border-rule pt-4 text-sm text-ash">
-        Run {run.id.slice(0, 8)} · {VERSION_INFO[run.version].name.toLowerCase()} · {run.model ?? "7 different LLMs"} · started {fmt(run.created_at)}
-        {run.finished_at && <> · finished {fmt(run.finished_at)}</>}
-      </footer>
-    </article>
+      <OpenBook spreads={spreads} index={page} onTurn={setPage} />
+    </>
   );
 }
 
@@ -147,73 +168,118 @@ function fmt(iso: string) {
 
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="sheet mx-auto max-w-xl p-8 text-center">
-      <h1 className="font-display text-2xl tracking-wide">{title}</h1>
-      <p className="mt-3 text-parchment-dim">{children}</p>
+    <OpenBook
+      index={0}
+      onTurn={() => {}}
+      spreads={[
+        {
+          id: "notice",
+          label: title,
+          across: (
+            <div className="mx-auto max-w-lg py-10 text-center text-lg">
+              <h1 className="mb-3 font-display text-2xl tracking-wide">{title}</h1>
+              <p>{children}</p>
+            </div>
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+const STATUS_TEXT: Record<RunStatus, { label: string; tone: string; text: string }> = {
+  running: {
+    label: "Running",
+    tone: "border-gold bg-gold/10",
+    text: "The lawyers speak first, then the judges decide. The book turns to the verdicts by itself.",
+  },
+  completed: { label: "Completed", tone: "border-moss bg-moss/10", text: "All three judges have decided." },
+  partial: {
+    label: "Partly failed",
+    tone: "border-gold bg-gold/10",
+    text: "At least one judge failed. The other verdicts can still be read.",
+  },
+  failed: {
+    label: "Failed",
+    tone: "border-blood-bright bg-blood/10",
+    text: "This run failed: no verdicts were produced.",
+  },
+};
+
+// Left page of the first opening: which trial this is and how it stands.
+function Overview({ run }: { run: RunRow }) {
+  const status = STATUS_TEXT[run.status];
+  // The question can be long: its first sentence is the title, the rest
+  // follows as text.
+  const [, title, rest] = /^([\s\S]*?[?.!])(?:\s+([\s\S]*))?$/.exec(run.charge_sheet.question) ?? [
+    "",
+    run.charge_sheet.question,
+    "",
+  ];
+  return (
+    <div className="flex h-full flex-col">
+      <PageTitle over={`${VERSION_INFO[run.version].name} · ${VERSION_INFO[run.version].llms}`}>{title}</PageTitle>
+      {rest && <p className="mb-5 text-lg text-parchment-dim">{rest}</p>}
+      <div role="status" className={`border-l-2 px-4 py-3 ${status.tone}`}>
+        <p className={`smallcaps text-lg ${run.status === "running" ? "candle" : ""}`}>{status.label}</p>
+        <p>{status.text}</p>
+        {run.error && run.status === "failed" && <p className="mt-1 font-medium">{run.error}</p>}
+      </div>
+      <p className="mt-auto pt-6 text-sm text-ash">
+        Case {run.case_id} · run {run.id.slice(0, 8)} · {run.model ?? "7 different LLMs"}
+        <br />
+        Started {fmt(run.created_at)}
+        {run.finished_at && <> · finished {fmt(run.finished_at)}</>}
+      </p>
     </div>
   );
 }
 
-function StatusLine({ run }: { run: RunData["run"] }) {
-  const lines: Record<RunStatus, { label: string; tone: string; text: string }> = {
-    running: {
-      label: "Running",
-      tone: "text-gold-bright",
-      text: "The four lawyers speak first, then the three judges decide. This page updates by itself.",
-    },
-    completed: {
-      label: "Completed",
-      tone: "text-moss",
-      text: "All three judges have decided.",
-    },
-    partial: {
-      label: "Partly failed",
-      tone: "text-gold-bright",
-      text: "At least one judge failed. The other answers are shown below.",
-    },
-    failed: {
-      label: "Failed",
-      tone: "text-blood-bright",
-      text: "This run failed: no verdicts were produced.",
-    },
-  };
-  const l = lines[run.status];
-  return (
-    <header className="flex flex-col gap-3">
-      <p className="flex flex-wrap items-baseline gap-x-3 smallcaps text-gold">
-        <span className="text-lg text-gold-bright">{VERSION_INFO[run.version].name}</span>
-        <span>{VERSION_INFO[run.version].llms}</span>
-        <span>· Case {run.case_id}</span>
-      </p>
-      <h1 className="max-w-4xl font-display text-2xl leading-snug tracking-wide md:text-3xl">
-        {run.charge_sheet.question.split("\n")[0]}
-      </h1>
-      <div
-        role="status"
-        className={`flex flex-wrap items-baseline gap-x-3 border-y border-rule py-3 ${run.status === "failed" ? "bg-blood/10" : ""}`}
-      >
-        <span className={`smallcaps text-lg ${l.tone} ${run.status === "running" ? "candle" : ""}`}>
-          {l.label}
-        </span>
-        <span className="text-parchment-dim">{l.text}</span>
-        {run.error && run.status === "failed" && <span className="text-parchment">{run.error}</span>}
-      </div>
-    </header>
-  );
-}
+const TONE: Record<string, string> = {
+  Defence: "text-steel-bright",
+  Prosecution: "text-blood-bright",
+  Judge: "text-gold",
+};
 
-function SideTitle({ side }: { side: "Defence" | "Prosecution" }) {
-  const defence = side === "Defence";
+type ByAgent = Partial<Record<AgentKey, OutputRow>>;
+type Open = (agent: AgentKey) => void;
+
+// Right page: all 7 participants with their progress. Each opens a page.
+function Contents({ byAgent, onOpen }: { byAgent: ByAgent; onOpen: Open }) {
+  const groups: { title: string; keys: readonly AgentKey[] }[] = [
+    { title: "The lawyers", keys: ADVOCATE_KEYS },
+    { title: "The judges", keys: JUDGE_KEYS },
+  ];
   return (
-    <p className={`flex items-center gap-2 smallcaps ${defence ? "text-steel-bright" : "text-blood-bright"}`}>
-      {defence ? <SwordEmblem className="h-5 w-5" /> : <FlameEmblem className="h-5 w-5" />}
-      {defence ? "Defence (for Jon)" : "Prosecution (against Jon)"}
-    </p>
+    <div className="flex flex-col gap-5">
+      {groups.map((g) => (
+        <section key={g.title}>
+          <h2 className="smallcaps text-lg text-gold">{g.title}</h2>
+          <ul className="mt-1 divide-y divide-rule border-y border-rule">
+            {g.keys.map((agent) => (
+              <li key={agent} className={byAgent[agent]?.status === "running" ? "speaking" : ""}>
+                <button
+                  type="button"
+                  onClick={() => onOpen(agent)}
+                  className="flex w-full cursor-pointer items-center gap-3 px-1 py-2 text-left hover:bg-iron-3/60"
+                >
+                  <AgentEmblem agent={agent} className={`h-8 w-8 shrink-0 ${TONE[AGENTS[agent].side]}`} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block leading-tight">{AGENTS[agent].name}</span>
+                    <span className="block text-sm break-words text-ash">{byAgent[agent]?.model}</span>
+                  </span>
+                  <StateTag output={byAgent[agent]} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }
 
 function StateTag({ output }: { output: OutputRow | undefined }) {
-  const status = output?.status ?? "pending";
   const map = {
     pending: ["Waiting", "text-ash"],
     running: ["Working…", "text-gold-bright candle"],
@@ -221,152 +287,182 @@ function StateTag({ output }: { output: OutputRow | undefined }) {
     failed: ["Failed", "text-blood-bright"],
     skipped: ["Not run", "text-ash"],
   } as const;
-  const [label, cls] = map[status];
-  return <span className={`smallcaps text-sm ${cls}`}>{label}</span>;
+  const [label, tone] = map[output?.status ?? "pending"];
+  return <span className={`smallcaps shrink-0 ${tone}`}>{label}</span>;
 }
 
-// Which LLM answered for this participant.
-function PlayedBy({ output }: { output: OutputRow | undefined }) {
-  if (!output) return null;
-  return <p className="mt-0.5 text-sm break-words text-parchment-dim">Played by {output.model}</p>;
-}
-
-function FailureBody({ output }: { output: OutputRow }) {
-  if (output.status === "failed") {
+// Why there is no answer to read: failed, not run, or not there yet.
+function NoAnswer({ output }: { output: OutputRow | undefined }) {
+  if (output?.status === "failed") {
     return (
-      <p className="border-l-2 border-blood-bright bg-blood/15 px-3 py-2 text-[0.95rem]">
+      <p className="border-l-2 border-blood-bright bg-blood/10 px-4 py-3">
         <strong className="font-semibold">Failed:</strong> {output.error ?? "no reason was recorded."}
       </p>
     );
   }
-  return <p className="italic text-ash">{output.error ?? "Not run."}</p>;
-}
-
-function Waiting({ output }: { output: OutputRow | undefined }) {
+  if (output?.status === "skipped") return <p className="text-lg text-ash italic">{output.error ?? "Not run."}</p>;
   return (
-    <p className="italic text-ash">
+    <p className="text-lg text-ash italic">
       {output?.status === "running" ? "Working on it. The answer will appear here." : "Waiting to start."}
     </p>
   );
 }
 
-function VerdictCard({ agent, output }: { agent: JudgeKey; output: OutputRow | undefined }) {
-  const info = AGENTS[agent];
-  const letter = agent.slice(-1).toUpperCase();
-  const content = output?.status === "ok" ? (output.content as JudgeOutput) : null;
-  const notJustified = content?.verdict === "NOT JUSTIFIED";
-  const failed = output?.status === "failed";
-
+function JudgeSeal({ agent, content }: { agent: JudgeKey; content: JudgeOutput | null }) {
+  // The key restarts the stamp when the verdict arrives.
   return (
-    <section
-      aria-label={info.name}
-      className={`sheet flex min-w-0 flex-col gap-4 p-5 sm:p-6 ${failed ? "border-blood-bright/60" : ""} ${output?.status === "running" ? "speaking" : ""}`}
-    >
-      <div className="flex items-center gap-3">
-        {/* The key restarts the stamp when the verdict arrives. */}
-        <Seal
-          key={content ? "stamped" : "blank"}
-          letter={letter}
-          tone={content ? (notJustified ? "blood" : "steel") : "ash"}
-          className={content ? "stamp" : ""}
-        />
-        <div className="min-w-0 flex-1">
-          <h3 className="font-display tracking-wide">{info.name}</h3>
-          <p className="text-sm italic text-ash">{info.epithet}</p>
-          <PlayedBy output={output} />
-        </div>
-        <StateTag output={output} />
-      </div>
-
-      {content ? (
-        <div className="rise flex flex-col gap-4">
-          <p
-            className={`font-display text-2xl tracking-[0.08em] ${notJustified ? "text-blood-bright" : "text-steel-bright"}`}
-          >
-            {content.verdict}
-          </p>
-          <Block title="Main rule used">{content.mainPrinciple}</Block>
-          <Book title={info.name} subtitle={info.epithet} pages={judgePages(content)} />
-        </div>
-      ) : output && (output.status === "failed" || output.status === "skipped") ? (
-        <FailureBody output={output} />
-      ) : (
-        <Waiting output={output} />
-      )}
-    </section>
+    <Seal
+      key={content ? "stamped" : "blank"}
+      letter={agent.slice(-1).toUpperCase()}
+      tone={content ? (content.verdict === "NOT JUSTIFIED" ? "blood" : "steel") : "ash"}
+      className={content ? "stamp" : ""}
+    />
   );
 }
 
-function AdvocateCard({ agent, output }: { agent: AdvocateKey; output: OutputRow | undefined }) {
-  const info = AGENTS[agent];
-  const content = output?.status === "ok" ? (output.content as AdvocateOutput) : null;
-  const defence = info.side === "Defence";
+function VerdictText({ verdict }: { verdict: JudgeOutput["verdict"] }) {
   return (
-    <section
-      aria-label={info.name}
-      className={`sheet flex flex-col min-w-0 gap-4 border-t-2 p-5 sm:p-6 ${defence ? "border-t-steel/70" : "border-t-blood/80"} ${output?.status === "running" ? "speaking" : ""}`}
+    <p
+      className={`font-display text-2xl tracking-[0.06em] ${verdict === "NOT JUSTIFIED" ? "text-blood-bright" : "text-steel-bright"}`}
     >
-      <div className="flex items-center gap-3">
-        <AgentEmblem
-          agent={agent}
-          className={`h-10 w-10 shrink-0 ${defence ? "text-steel-bright" : "text-blood-bright"}`}
-        />
-        <div className="min-w-0 flex-1">
-          <h3 className="font-display text-lg tracking-wide">{info.name}</h3>
-          <p className="text-sm italic text-ash">{info.epithet}</p>
-          <PlayedBy output={output} />
-        </div>
-        <StateTag output={output} />
-      </div>
-
-      {content ? (
-        <div className="rise flex flex-col gap-4">
-          <p className="text-lg leading-relaxed">{content.position}</p>
-          <Book title={info.name} subtitle={info.epithet} pages={advocatePages(content)} />
-        </div>
-      ) : output && (output.status === "failed" || output.status === "skipped") ? (
-        <FailureBody output={output} />
-      ) : (
-        <Waiting output={output} />
-      )}
-    </section>
+      {verdict}
+    </p>
   );
 }
 
-function Reply({ objection, answer }: { objection: string; answer: string }) {
+const judgeAnswer = (o: OutputRow | undefined) => (o?.status === "ok" ? (o.content as JudgeOutput) : null);
+
+// Both pages: the three verdicts side by side, never combined.
+function Verdicts({ byAgent, onOpen }: { byAgent: ByAgent; onOpen: Open }) {
   return (
     <>
-      <p>{objection}</p>
-      <p className="mt-4 border-l-2 border-blood/60 pl-4">
-        <strong className="font-semibold">Reply:</strong> {answer}
+      <PageTitle over="Each judge decided alone">What the judges decided</PageTitle>
+      <div className="grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-rule">
+        {JUDGE_KEYS.map((agent) => {
+          const output = byAgent[agent];
+          const content = judgeAnswer(output);
+          return (
+            <section key={agent} aria-label={AGENTS[agent].name} className="flex min-w-0 flex-col gap-4 md:px-6 md:first:pl-0 md:last:pr-0">
+              <div className="flex items-center gap-3">
+                <JudgeSeal agent={agent} content={content} />
+                <div className="min-w-0">
+                  <h2 className="font-display text-lg tracking-wide">{AGENTS[agent].name}</h2>
+                  <p className="text-sm text-parchment-dim italic">{AGENTS[agent].epithet}</p>
+                </div>
+              </div>
+              {content ? (
+                <>
+                  <VerdictText verdict={content.verdict} />
+                  <Passage title="Main rule used">{content.mainPrinciple}</Passage>
+                  <button type="button" onClick={() => onOpen(agent)} className="book-link w-fit py-1">
+                    Read the full ruling<span className="sr-only"> of {AGENTS[agent].name}</span> ▸
+                  </button>
+                </>
+              ) : (
+                <NoAnswer output={output} />
+              )}
+              {output && <p className="mt-auto text-sm break-words text-ash">Played by {output.model}</p>}
+            </section>
+          );
+        })}
+      </div>
+      <p className="mt-8 border-t border-rule pt-4 text-center text-lg text-parchment-dim italic">
+        These verdicts are separate. They are not combined. The judgment is yours.
       </p>
     </>
   );
 }
 
-// The answers as book pages, one short part on each.
-function judgePages(c: JudgeOutput): BookPage[] {
-  return [
-    ...c.reasons.map((r, i) => ({ title: `Reason ${i + 1} of ${c.reasons.length}`, body: r })),
-    { title: "Best argument against, and the reply", body: <Reply {...c.strongestObjection} /> },
-    { title: "What could change the answer", body: c.doubt },
-  ];
-}
-
-function advocatePages(c: AdvocateOutput): BookPage[] {
-  return [
-    ...c.points.map((p, i) => ({ title: `Point ${i + 1} of ${c.points.length}`, body: p })),
-    { title: "Best argument against, and the reply", body: <Reply {...c.strongestPointAgainst} /> },
-    { title: "What they are unsure about", body: c.doubt },
-    { title: "Closing words", body: <em>{c.closing}</em> },
-  ];
-}
-
-function Block({ title, children }: { title: string; children: React.ReactNode }) {
+function Who({ agent, output, mark }: { agent: AgentKey; output: OutputRow | undefined; mark: React.ReactNode }) {
+  const info = AGENTS[agent];
+  const over = info.side === "Judge" ? "Judge" : info.side === "Defence" ? "Defence, for Jon" : "Prosecution, against Jon";
   return (
-    <div>
-      <h4 className="smallcaps mb-1 text-sm text-gold">{title}</h4>
-      <div className="leading-relaxed">{children}</div>
-    </div>
+    <header className="mb-5 flex items-center gap-4 border-b border-rule pb-4">
+      {mark}
+      <div className="min-w-0">
+        <p className={`smallcaps ${TONE[info.side]}`}>{over}</p>
+        <h1 className="font-display text-2xl leading-tight tracking-wide">{info.name}</h1>
+        <p className="text-parchment-dim italic">{info.epithet}</p>
+        {output && <p className="text-sm break-words text-ash">Played by {output.model}</p>}
+      </div>
+    </header>
   );
+}
+
+function Numbered({ items }: { items: string[] }) {
+  return (
+    <ol className="ml-5 list-decimal space-y-2 marker:text-gold">
+      {items.map((item, i) => (
+        <li key={i}>{item}</li>
+      ))}
+    </ol>
+  );
+}
+
+function Objection({ objection, answer }: { objection: string; answer: string }) {
+  return (
+    <Passage title="Best argument against, and the reply">
+      <p>{objection}</p>
+      <p className="mt-3 border-l-2 border-gold pl-4">
+        <span className="smallcaps text-gold">Reply</span> {answer}
+      </p>
+    </Passage>
+  );
+}
+
+// A judge's full ruling across two pages.
+function judgeSpread(agent: JudgeKey, output: OutputRow | undefined) {
+  const content = judgeAnswer(output);
+  const who = <Who agent={agent} output={output} mark={<JudgeSeal agent={agent} content={content} />} />;
+  if (!content) return { left: who, right: <NoAnswer output={output} /> };
+  return {
+    left: (
+      <>
+        {who}
+        <div className="flex flex-col gap-5">
+          <VerdictText verdict={content.verdict} />
+          <Passage title="Main rule used">{content.mainPrinciple}</Passage>
+          <Passage title="Reasons">
+            <Numbered items={content.reasons} />
+          </Passage>
+        </div>
+      </>
+    ),
+    right: (
+      <div className="flex flex-col gap-7">
+        <Objection {...content.strongestObjection} />
+        <Passage title="What could change the answer">{content.doubt}</Passage>
+      </div>
+    ),
+  };
+}
+
+// A lawyer's full argument across two pages.
+function advocateSpread(agent: AdvocateKey, output: OutputRow | undefined) {
+  const content = output?.status === "ok" ? (output.content as AdvocateOutput) : null;
+  const emblem = <AgentEmblem agent={agent} className={`h-14 w-14 shrink-0 ${TONE[AGENTS[agent].side]}`} />;
+  const who = <Who agent={agent} output={output} mark={emblem} />;
+  if (!content) return { left: who, right: <NoAnswer output={output} /> };
+  return {
+    left: (
+      <>
+        {who}
+        <div className="flex flex-col gap-5">
+          <p className="text-xl leading-relaxed">{content.position}</p>
+          <Passage title="Main points">
+            <Numbered items={content.points} />
+          </Passage>
+        </div>
+      </>
+    ),
+    right: (
+      <div className="flex flex-col gap-7">
+        <Objection {...content.strongestPointAgainst} />
+        <Passage title="What they are unsure about">{content.doubt}</Passage>
+        <Passage title="Closing words">
+          <p className="italic">{content.closing}</p>
+        </Passage>
+      </div>
+    ),
+  };
 }
