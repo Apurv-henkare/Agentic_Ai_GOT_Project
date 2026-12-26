@@ -70,7 +70,6 @@ You need Node.js 20 or newer and a Supabase project.
    SUPABASE_SERVICE_ROLE_KEY=
    OPENROUTER_API_KEY=
    OPENROUTER_MODEL=
-   RUNS_PER_HOUR=5
    ```
 
 3. In the Supabase SQL editor, run `supabase/migrations/001_init.sql`, then `002_versions.sql`. In Supabase → Authentication, turn off "Confirm email".

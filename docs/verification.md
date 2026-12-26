@@ -16,7 +16,7 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
 | 6 | The app is deployed, the repository is public with its audit trail | ✅ Public repo · ⏳ deploy pending |
 | 7 | A visitor cannot start a run or see any run | ✅ Passed |
 | 8 | User A cannot see user B's runs | ✅ Code and database rules passed · ⏳ two-account test pending |
-| 9 | The rate limit works | ✅ Code reviewed · ⏳ live test pending (needs the key) |
+| 9 | One run at a time | ✅ Code reviewed · ⏳ live test pending |
 | 10 | No secret is in the repository or the browser | ✅ Passed |
 | 11 | Both versions run in the same app | ✅ Passed, with a completed run of each version in the app |
 
@@ -96,14 +96,12 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
   - Row Level Security is on for `runs` and `outputs`. With the public key, nothing can be read or written. The server key can read and write (a test row was added and removed).
 - **Pending:** the two-account test (user B asks for user A's run and gets `404`).
 
-### 9 · Rate limit
+### 9 · One run at a time
 
-- **How:** read `src/backend/auth/rateLimit.ts` and `POST /api/runs`.
-- **Result:**
-  - Over `RUNS_PER_HOUR` runs (default 5) in 60 minutes answers `429` "You've reached N runs this hour. Try again later."
-  - A second run while one is `running` answers `409` "A run is already in progress."
-  - A run stuck in `running` for over 10 minutes no longer blocks.
-- **Pending:** the live test. Without the key, `POST /api/runs` stops earlier with `503`, so this can only be run once the key is set.
+- **How:** read `src/backend/auth/oneRun.ts` and `POST /api/runs`.
+- **Result:** a second run while one is running answers `409` "A run is already in progress. Wait for it to finish." This happens before anything is saved and before any LLM call. A run stuck for more than 10 minutes no longer blocks.
+- **Removed:** the limit of 5 runs per hour (decision D25). It worked: on 27 Dec 2026 the app refused a sixth run within the hour.
+- **Pending:** a live test of the `409`.
 
 ### 10 · No secrets in the repository or the browser
 

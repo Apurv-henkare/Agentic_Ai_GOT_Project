@@ -14,4 +14,4 @@ parameters so they can be unit tested.
 | `database/serverClient.ts` | Supabase client bound to the visitor's cookies, used to verify the session. |
 | `database/runStore.ts` | Saves each agent's state and the run's final status. |
 | `auth/session.ts` | `getSessionUser()` and the `401` answer. |
-| `auth/rateLimit.ts` | `RUNS_PER_HOUR` and one running run at a time (`429` / `409`). |
+| `auth/oneRun.ts` | One running run at a time per user (`409`). |

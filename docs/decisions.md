@@ -134,3 +134,9 @@ Each entry records what was decided, why, and when. Newest last.
 **Decision:** The site stays a normal website with cards. **Read more** opens in place again, and the pop-up book is gone. When a trial ends, a box under the verdicts offers the same case in the other version, or lists both sets of verdicts, one row per judge and never totalled.
 **Why:** The user tried the whole site as an open book, on the branch `feature/book-site`, and decided the idea was bad. That branch is kept as a record and is not merged; its own D24 to D26 apply only there. They had also noticed that nothing told a reader to try the other version.
 **Replaces:** D21. Read more works as in D20.
+
+### D25 · 27 Dec 2026 · No hourly limit on runs
+
+**Decision:** The limit of 5 runs per user per hour (D3) is removed, with its setting `RUNS_PER_HOUR`. A user can still have only one run in progress.
+**Why:** The user hit the limit while testing, and expects almost nobody else to use the site. The course does not ask for a limit.
+**Risk accepted:** Anyone who creates an account can use the AI budget. The OpenRouter key stops at $5 in total.

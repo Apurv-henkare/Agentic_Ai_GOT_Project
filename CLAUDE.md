@@ -34,7 +34,7 @@ src/frontend/          BROWSER: components/ (Header, Emblems, Cast, Scene, Backd
 src/backend/           SERVER ONLY: tribunal/ (orchestrator, promptText, promptFiles,
                        answerShapes),
                        llm/ (openrouter, models), database/ (adminClient, serverClient, runStore),
-                       auth/ (session, rateLimit)
+                       auth/ (session, oneRun)
 src/shared/            used by both: types.ts, validate.ts (Zod), env.ts (public values)
 src/proxy.ts           refreshes the Supabase session, redirects logged-out visitors to /login (Next.js 16 renamed middleware to proxy)
 tests/                 Vitest tests

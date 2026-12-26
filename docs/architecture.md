@@ -39,7 +39,7 @@ POST /api/runs
   1. session?            no → 401
   2. AI key set?         no → 503 "The AI service is not set up yet."
   3. charge sheet valid? no → 400 with the first problem
-  4. limits ok?          run in progress → 409 · over RUNS_PER_HOUR → 429
+  4. one at a time       run in progress → 409
   5. insert run (running) + 7 outputs (pending)
   6. answer 201 { runId }  ← the browser moves to /runs/<id>
   7. after(): continue on the server
@@ -70,7 +70,7 @@ Each of the 7 calls is a single request with a 90-second timeout and no retries.
 | Logged-out visitors | `proxy.ts` sends them to `/login`; every API route answers `401` before doing anything. |
 | Identity | `user_id` comes only from the verified Supabase session, never from the request. |
 | Other users' runs | Queries filter by `user_id`, and another user's run is `404`. Row Level Security lets users read only their own rows; users have no write policies. |
-| Cost and abuse | `RUNS_PER_HOUR` runs per user (default 5) and one running run at a time. |
+| Cost and abuse | One running run at a time per user, and the $5 limit on the OpenRouter key. No hourly limit (decision D25). |
 | Front end / back end boundary | A lint rule stops `src/frontend/` from importing `src/backend/`. |
 
 ## Data model
@@ -90,4 +90,3 @@ Run status: `running` → `completed` / `partial` / `failed`. Output status: `pe
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser and server (safe in the browser; RLS protects the data) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only: writes runs and outputs |
 | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Server only: the 7 calls; if either is empty, runs answer `503` |
-| `RUNS_PER_HOUR` | Server only: rate limit, default 5 |

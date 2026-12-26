@@ -39,7 +39,7 @@ The first case is TRB-JS-001: was Jon Snow justified in killing Daenerys Targary
 | Role | Who | Can do |
 |---|---|---|
 | Visitor | Not logged in | See the login and sign-up page only |
-| User | Logged in | Start runs (within the rate limit), see **only their own** runs |
+| User | Logged in | Start runs (one at a time), see **only their own** runs |
 
 There is no admin role.
 
@@ -192,9 +192,8 @@ Rules:
 - Asking for another user's run returns `404` (not `403`), so run IDs cannot be probed.
 - Users cannot write to the database directly. Only the server, using the service role key, inserts and updates rows.
 
-**Rate limiting** (protects the OpenRouter budget)
+**One run at a time**
 
-- At most `RUNS_PER_HOUR` runs per user in any rolling 60 minutes (default 5). Over the limit → `429` with "You've reached N runs this hour. Try again later."
 - A user can have at most one run with status `running`. Starting another → `409` with "A run is already in progress."
 
 ## 10. Architecture
@@ -209,7 +208,7 @@ Next.js API routes on Vercel (Node.js runtime)
    └──► OpenRouter         7 chat-completion calls
 ```
 
-- **Start a run:** `POST /api/runs` checks auth, rate limit, and input, inserts the run with 7 `pending` outputs, answers `201 { runId }` at once, and continues the run in the background with Next.js `after()`.
+- **Start a run:** `POST /api/runs` checks auth, input, and that no run is in progress, inserts the run with 7 `pending` outputs, answers `201 { runId }` at once, and continues the run in the background with Next.js `after()`.
 - **Progress:** the run page polls `GET /api/runs/:id` every 2 seconds until the run status is no longer `running`.
 - The browser never calls OpenRouter. The OpenRouter key and the Supabase service role key exist only on the server.
 - No mock mode: the app only ever shows real model answers. If `OPENROUTER_API_KEY` or `OPENROUTER_MODEL` is empty, `POST /api/runs` answers `503` with "The AI service is not set up yet." and creates no run. The home page shows the same message and the start button explains why it can't run.
@@ -218,7 +217,7 @@ Next.js API routes on Vercel (Node.js runtime)
 
 | Method and path | Purpose | Success | Errors |
 |---|---|---|---|
-| `POST /api/runs` | Start a run. Body: `{ chargeSheet, version }`, version is `1` or `2`. | `201 { runId }` | `400` invalid input · `401` no session · `409` run in progress · `429` rate limit · `503` AI service not set up |
+| `POST /api/runs` | Start a run. Body: `{ chargeSheet, version }`, version is `1` or `2`. | `201 { runId }` | `400` invalid input · `401` no session · `409` run in progress · `503` AI service not set up |
 | `GET /api/runs` | List own runs, newest first (up to 50), with each judge's verdict listed separately | `200 { runs: [ { id, caseId, version, status, createdAt, finishedAt, verdicts } ] }` | `401` |
 | `GET /api/runs/:id` | One run with its 7 outputs | `200 { run, outputs }` | `401` · `404` not found or not yours |
 | `GET /api/status` | Whether runs can start (never returns the key) | `200 { aiReady }` | `401` |
@@ -232,7 +231,6 @@ Next.js API routes on Vercel (Node.js runtime)
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Writes runs and outputs |
 | `OPENROUTER_API_KEY` | Server only | LLM calls |
 | `OPENROUTER_MODEL` | Server only | The one LLM of version 1. Version 2's list is in the code, because it is not a secret |
-| `RUNS_PER_HOUR` | Server only | Rate limit, default 5 |
 
 ## 11. Data model
 
@@ -274,7 +272,7 @@ Row Level Security is on for both tables. `select` is allowed when the run belon
 2. Logs in, or switches to "Create account" and signs up → lands on `/` (new run).
 3. Reviews the pre-filled charge sheet, edits it if they want, clicks **Start version 1** or **Start version 2**.
    - Invalid field → message next to the field, nothing sent.
-   - Over the rate limit or a run already running → message above the buttons, nothing started.
+   - A run already running → message above the buttons, nothing started.
 4. Goes to `/runs/:id` and watches progress for the 7 agents.
 5. When it ends, reads the 4 arguments and the 3 verdicts side by side.
    - An advocate failed → red notice at the top: "This run failed: no verdicts were produced." Failed advocate card shows the reason. Judges show "Not run".
@@ -323,7 +321,7 @@ The user can only: fill the charge sheet, start a run in version 1 or 2 (from th
 | 6 | The app is deployed, the repository is public with its audit trail | Live Vercel URL; public repo with commits and `docs/` |
 | 7 | A visitor cannot start a run or see any run | `POST /api/runs` without a session returns `401` |
 | 8 | User A cannot see user B's runs | Two accounts; `GET /api/runs/:id` for the other user's run returns `404` |
-| 9 | The rate limit works | The run over `RUNS_PER_HOUR` returns `429` |
+| 9 | One run at a time | Starting a run while another is running returns `409` |
 | 10 | No secret is in the repository or the browser | Search the repo and the built client bundle for the key names' values |
 | 11 | Both versions run in the same app: version 1 with one LLM, version 2 with 7 different LLMs | Unit tests on the model lists; one real run of each; each card names its LLM |
 
