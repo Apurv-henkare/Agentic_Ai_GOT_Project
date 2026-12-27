@@ -282,7 +282,7 @@ Row Level Security is on for both tables. `select` is allowed when the run belon
 
 ### 12.2 Information hierarchy on `/runs/:id`
 
-1. **First:** the version, run status line (Running / Completed / Partly failed / Failed) and the case question.
+1. **First:** the version, run status line (Running / Completed / Partly failed / Failed) and the case question. Only the question itself is the title; the text after it opens with **How the judges must decide**.
 2. **Next:** the 3 verdict columns, side by side on wide screens, stacked on narrow screens, always in the order A, B, C. Each column shows the judge name and lens, the verdict word large, then main principle. Reasons, strongest objection and doubt open with **Read more**.
 3. **After the trial ends: what next.** Offers the same case in the other version. If the user already has a completed trial of that case number in the other version, it lists each judge's verdict in both trials, one row per judge, with no total. After a failed trial it offers to start the same version again.
 4. **Then:** the 4 advocate arguments, defence on the left, prosecution on the right. Each card shows the position; the points, strongest point against, doubt and closing open with **Read more**.
@@ -293,7 +293,7 @@ Row Level Security is on for both tables. `select` is allowed when the run belon
 
 ### 12.3 Interaction model
 
-The user can only: fill the charge sheet, start a run in version 1 or 2 (from the home page or the end of a trial), open a past run, start a new run, open **Read more** on a card and turn its pages, log in, sign up, log out. No other controls.
+The user can only: fill the charge sheet, start a run in version 1 or 2 (from the home page or the end of a trial), open a past run, start a new run, open **Read more** on a card and turn its pages, open **How the judges must decide**, log in, sign up, log out. No other controls.
 
 ### 12.4 Feedback
 

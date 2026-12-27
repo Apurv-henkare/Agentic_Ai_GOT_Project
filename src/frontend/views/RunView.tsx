@@ -157,6 +157,16 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
   );
 }
 
+// The title is the question itself, up to its question mark. What follows
+// it (how to judge) is folded, not lost. Without a question mark the
+// first line is the title.
+function splitQuestion(question: string): { title: string; rest: string } {
+  const text = question.trim();
+  const mark = text.indexOf("?");
+  const end = mark >= 0 ? mark + 1 : text.includes("\n") ? text.indexOf("\n") : text.length;
+  return { title: text.slice(0, end).trim(), rest: text.slice(end).trim() };
+}
+
 function StatusLine({ run }: { run: RunData["run"] }) {
   const lines: Record<RunStatus, { label: string; tone: string; text: string }> = {
     running: {
@@ -181,6 +191,7 @@ function StatusLine({ run }: { run: RunData["run"] }) {
     },
   };
   const l = lines[run.status];
+  const { title, rest } = splitQuestion(run.charge_sheet.question);
   return (
     <header className="flex flex-col gap-3">
       <p className="flex flex-wrap items-baseline gap-x-3 smallcaps text-gold">
@@ -189,8 +200,18 @@ function StatusLine({ run }: { run: RunData["run"] }) {
         <span>· Case {run.case_id}</span>
       </p>
       <h1 className="max-w-4xl font-display text-2xl leading-snug tracking-wide md:text-3xl">
-        {run.charge_sheet.question.split("\n")[0]}
+        {title}
       </h1>
+      {rest && (
+        <details className="group max-w-3xl">
+          <summary className="w-fit cursor-pointer list-none py-1 text-parchment-dim underline decoration-rule underline-offset-4 hover:text-parchment [&::-webkit-details-marker]:hidden">
+            How the judges must decide{" "}
+            <span aria-hidden className="group-open:hidden">▾</span>
+            <span aria-hidden className="hidden group-open:inline">▴</span>
+          </summary>
+          <p className="mt-2 whitespace-pre-line text-parchment-dim">{rest}</p>
+        </details>
+      )}
       <div
         role="status"
         className={`flex flex-wrap items-baseline gap-x-3 border-y border-rule py-3 ${run.status === "failed" ? "bg-blood/10" : ""}`}
