@@ -158,6 +158,13 @@ textarea {
   border-color: var(--gold);
 }
 
+/* The version the user picked, while its trial starts. */
+.chosen {
+  border-color: var(--gold-bright);
+  background-color: var(--iron-3);
+  box-shadow: 0 0 26px rgba(212, 168, 92, 0.35);
+}
+
 .cast-member svg {
   transition: transform 200ms;
 }

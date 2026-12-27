@@ -29,6 +29,10 @@ const VERSION_TEXT: Record<TribunalVersion, string> = {
   2: "Each lawyer and each judge is played by a different AI model.",
 };
 
+// The picked version stays on screen at least this long before the trial
+// page opens, so people see their choice. The run starts at once.
+const SHOW_CHOICE_MS = 1200;
+
 export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
   const router = useRouter();
   const [sheet, setSheet] = useState<ChargeSheet>(initial);
@@ -68,8 +72,10 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
     }
 
     setStarting(version);
+    const choiceShown = new Promise((done) => setTimeout(done, SHOW_CHOICE_MS));
     const result = await startRun(check.value, version);
     if (result.ok) {
+      await choiceShown;
       router.push(`/runs/${result.runId}`);
       return;
     }
@@ -120,8 +126,17 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         {VERSIONS.map((v) => (
-          <section key={v} aria-label={VERSION_INFO[v].name} className="sheet flex flex-col gap-2 p-5 sm:p-6">
-            <h2 className="font-display text-xl tracking-wide text-gold-bright">{VERSION_INFO[v].name}</h2>
+          <section
+            key={v}
+            aria-label={VERSION_INFO[v].name}
+            className={`sheet flex flex-col gap-2 p-5 transition-opacity duration-300 motion-reduce:transition-none sm:p-6 ${starting === v ? "chosen" : starting ? "opacity-35" : ""}`}
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="font-display text-xl tracking-wide text-gold-bright">{VERSION_INFO[v].name}</h2>
+              <span role="status" className="smallcaps text-gold-bright">
+                {starting === v && "✓ Selected"}
+              </span>
+            </div>
             <p className="text-lg">{VERSION_INFO[v].llms}</p>
             <p className="mb-2 text-parchment-dim">{VERSION_TEXT[v]}</p>
             <button

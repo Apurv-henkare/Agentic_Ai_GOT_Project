@@ -300,7 +300,7 @@ The user can only: fill the charge sheet, start a run in version 1 or 2 (from th
 | State | What the user sees |
 |---|---|
 | AI service not set up | Notice on the home page: "The AI service is not set up yet." The start button explains why it can't run |
-| Run starting | The clicked button shows "Starting…" and neither button can be clicked |
+| Run starting | The picked version is marked "✓ Selected" with a gold border, the other one fades, and neither button can be clicked. After about a second the loading screen opens |
 | Run in progress | Loading screen: who is working now, "n of 7 answers ready" with a bar, and each agent as Waiting, Working…, Ready, Failed or Not run |
 | Run ended while watching | The full page fades in (at once with reduced motion) |
 | Agent ok | Green "Done" |
