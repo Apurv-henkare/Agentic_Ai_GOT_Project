@@ -146,3 +146,8 @@ Each entry records what was decided, why, and when. Newest last.
 **Decision:** An advocate's 3 points are asked for as `first`, `second` and `third`, not as a list. The rule is still exactly 3 points: a missing or an extra one fails the answer and is never dropped or filled in. The app stores and shows them as before. Both versions use it.
 **Why:** A version 1 trial failed because Grey Worm (`claude-haiku-5.5`) wrote a good answer with 4 points. The answer shape said "a list" and could not say how long. Named places leave no room for a fourth.
 **Rejected:** Keeping the first 3 of 4 points (that changes what the advocate said), and retrying (D5: each agent is called once).
+
+### D27 · 27 Dec 2026 · Read more opens the small book again
+
+**Decision:** **Read more** opens the pop-up book of D21 again. The rest of D24 stays: a normal website, with the box that suggests the other version.
+**Why:** D24 removed two things, but the user only meant the website as a book. Opened in place, an answer became one long narrow column, which is what the small book was made to avoid.

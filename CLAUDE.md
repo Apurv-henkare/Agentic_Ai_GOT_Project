@@ -27,7 +27,8 @@ supabase/migrations/   SQL for tables and RLS
 src/README.md          how the folders map to front end / back end (deck slide 9)
 src/app/               Next.js routing only, kept thin: pages / , /login , /runs , /runs/[id]
 src/app/api/           POST+GET /api/runs, GET /api/runs/[id], GET /api/status
-src/frontend/          BROWSER: components/ (Header, Emblems, Cast, Scene, Backdrop),
+src/frontend/          BROWSER: components/ (Header, Emblems, Book, Cast, Scene,
+                       Backdrop),
                        forms/ (LoginForm, ChargeSheetForm),
                        views/ (RunView, WhatNext, RunList),
                        startRun.ts, runSummary.ts, supabaseBrowser.ts
