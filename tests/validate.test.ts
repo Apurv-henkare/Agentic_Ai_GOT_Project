@@ -5,7 +5,7 @@ import {
   parseJudgeOutput,
   validateChargeSheet,
 } from "@/shared/validate";
-import { goodAdvocate, goodJudge, sheet } from "./fixtures";
+import { goodAdvocate, goodJudge, rawAdvocate, sheet } from "./fixtures";
 
 const json = (v: unknown) => JSON.stringify(v);
 
@@ -40,22 +40,25 @@ describe("extractJson", () => {
 
 describe("advocate output", () => {
   it("accepts a valid answer", () => {
-    expect(parseAdvocateOutput(json(goodAdvocate)).ok).toBe(true);
+    expect(parseAdvocateOutput(json(rawAdvocate))).toEqual({ ok: true, value: goodAdvocate });
   });
 
-  it("fails when points is not exactly 3", () => {
-    const r = parseAdvocateOutput(json({ ...goodAdvocate, points: ["a", "b"] }));
-    expect(r).toEqual({ ok: false, error: "points must have exactly 3 items" });
+  it("fails when there are not exactly 3 points", () => {
+    const { first, second } = rawAdvocate.points;
+    const two = parseAdvocateOutput(json({ ...rawAdvocate, points: { first, second } }));
+    expect(two).toEqual({ ok: false, error: "points.third is missing or not text" });
+    const four = parseAdvocateOutput(json({ ...rawAdvocate, points: { ...rawAdvocate.points, fourth: "d" } }));
+    expect(four).toEqual({ ok: false, error: "points must have exactly first, second and third" });
   });
 
   it("fails when the closing is over 120 words, and says how long it was", () => {
     const closing = Array.from({ length: 143 }, () => "word").join(" ");
-    const r = parseAdvocateOutput(json({ ...goodAdvocate, closing }));
+    const r = parseAdvocateOutput(json({ ...rawAdvocate, closing }));
     expect(r).toEqual({ ok: false, error: "closing is 143 words (max 120)" });
   });
 
   it("fails when a field is empty", () => {
-    expect(parseAdvocateOutput(json({ ...goodAdvocate, doubt: "  " })).ok).toBe(false);
+    expect(parseAdvocateOutput(json({ ...rawAdvocate, doubt: "  " })).ok).toBe(false);
   });
 
   it("fails on invalid JSON", () => {

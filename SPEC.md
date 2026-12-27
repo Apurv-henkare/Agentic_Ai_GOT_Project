@@ -39,7 +39,7 @@ The first case is TRB-JS-001: was Jon Snow justified in killing Daenerys Targary
 | Role | Who | Can do |
 |---|---|---|
 | Visitor | Not logged in | See the login and sign-up page only |
-| User | Logged in | Start runs (within the rate limit), see **only their own** runs |
+| User | Logged in | Start runs (one at a time), see **only their own** runs |
 
 There is no admin role.
 
@@ -122,7 +122,7 @@ Each agent is told to answer with **one JSON object only**. The back end parses 
 ```json
 {
   "position": "One sentence: was the killing justified, and why.",
-  "points": ["point 1", "point 2", "point 3"],
+  "points": { "first": "point 1", "second": "point 2", "third": "point 3" },
   "strongestPointAgainst": { "objection": "...", "answer": "..." },
   "doubt": "One unclear fact or what-if that could change the outcome.",
   "closing": "120 words or fewer."
@@ -132,7 +132,7 @@ Each agent is told to answer with **one JSON object only**. The back end parses 
 | Rule | Check |
 |---|---|
 | `position` | Non-empty string |
-| `points` | Exactly 3 non-empty strings |
+| `points` | Exactly `first`, `second` and `third`, each a non-empty string. A missing or an extra point fails. Stored as a list of 3 |
 | `strongestPointAgainst` | Both `objection` and `answer` non-empty |
 | `doubt` | Non-empty string |
 | `closing` | Non-empty, **at most 120 words** (split on whitespace) |
@@ -192,9 +192,8 @@ Rules:
 - Asking for another user's run returns `404` (not `403`), so run IDs cannot be probed.
 - Users cannot write to the database directly. Only the server, using the service role key, inserts and updates rows.
 
-**Rate limiting** (protects the OpenRouter budget)
+**One run at a time**
 
-- At most `RUNS_PER_HOUR` runs per user in any rolling 60 minutes (default 5). Over the limit → `429` with "You've reached N runs this hour. Try again later."
 - A user can have at most one run with status `running`. Starting another → `409` with "A run is already in progress."
 
 ## 10. Architecture
@@ -209,7 +208,7 @@ Next.js API routes on Vercel (Node.js runtime)
    └──► OpenRouter         7 chat-completion calls
 ```
 
-- **Start a run:** `POST /api/runs` checks auth, rate limit, and input, inserts the run with 7 `pending` outputs, answers `201 { runId }` at once, and continues the run in the background with Next.js `after()`.
+- **Start a run:** `POST /api/runs` checks auth, input, and that no run is in progress, inserts the run with 7 `pending` outputs, answers `201 { runId }` at once, and continues the run in the background with Next.js `after()`.
 - **Progress:** the run page polls `GET /api/runs/:id` every 2 seconds until the run status is no longer `running`.
 - The browser never calls OpenRouter. The OpenRouter key and the Supabase service role key exist only on the server.
 - No mock mode: the app only ever shows real model answers. If `OPENROUTER_API_KEY` or `OPENROUTER_MODEL` is empty, `POST /api/runs` answers `503` with "The AI service is not set up yet." and creates no run. The home page shows the same message and the start button explains why it can't run.
@@ -218,7 +217,7 @@ Next.js API routes on Vercel (Node.js runtime)
 
 | Method and path | Purpose | Success | Errors |
 |---|---|---|---|
-| `POST /api/runs` | Start a run. Body: `{ chargeSheet, version }`, version is `1` or `2`. | `201 { runId }` | `400` invalid input · `401` no session · `409` run in progress · `429` rate limit · `503` AI service not set up |
+| `POST /api/runs` | Start a run. Body: `{ chargeSheet, version }`, version is `1` or `2`. | `201 { runId }` | `400` invalid input · `401` no session · `409` run in progress · `503` AI service not set up |
 | `GET /api/runs` | List own runs, newest first (up to 50), with each judge's verdict listed separately | `200 { runs: [ { id, caseId, version, status, createdAt, finishedAt, verdicts } ] }` | `401` |
 | `GET /api/runs/:id` | One run with its 7 outputs | `200 { run, outputs }` | `401` · `404` not found or not yours |
 | `GET /api/status` | Whether runs can start (never returns the key) | `200 { aiReady }` | `401` |
@@ -232,7 +231,6 @@ Next.js API routes on Vercel (Node.js runtime)
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Writes runs and outputs |
 | `OPENROUTER_API_KEY` | Server only | LLM calls |
 | `OPENROUTER_MODEL` | Server only | The one LLM of version 1. Version 2's list is in the code, because it is not a secret |
-| `RUNS_PER_HOUR` | Server only | Rate limit, default 5 |
 
 ## 11. Data model
 
@@ -274,8 +272,8 @@ Row Level Security is on for both tables. `select` is allowed when the run belon
 2. Logs in, or switches to "Create account" and signs up → lands on `/` (new run).
 3. Reviews the pre-filled charge sheet, edits it if they want, clicks **Start version 1** or **Start version 2**.
    - Invalid field → message next to the field, nothing sent.
-   - Over the rate limit or a run already running → message above the buttons, nothing started.
-4. Goes to `/runs/:id` and watches progress for the 7 agents.
+   - A run already running → message above the buttons, nothing started.
+4. Goes to `/runs/:id` and sees a loading screen with the real progress of the 7 agents. No answer shows until the whole run has ended; then the full page fades in.
 5. When it ends, reads the 4 arguments and the 3 verdicts side by side.
    - An advocate failed → red notice at the top: "This run failed: no verdicts were produced." Failed advocate card shows the reason. Judges show "Not run".
    - A judge failed → that judge's column is red with the reason. The other verdicts still show.
@@ -284,26 +282,27 @@ Row Level Security is on for both tables. `select` is allowed when the run belon
 
 ### 12.2 Information hierarchy on `/runs/:id`
 
-1. **First:** the version, run status line (Running / Completed / Partly failed / Failed) and the case question.
+1. **First:** the version, run status line (Running / Completed / Partly failed / Failed) and the case question. Only the question itself is the title; the text after it opens with **How the judges must decide**.
 2. **Next:** the 3 verdict columns, side by side on wide screens, stacked on narrow screens, always in the order A, B, C. Each column shows the judge name and lens, the verdict word large, then main principle. Reasons, strongest objection and doubt open with **Read more**.
-3. **Then:** the 4 advocate arguments, defence on the left, prosecution on the right. Each card shows the position; the points, strongest point against, doubt and closing open with **Read more**.
+3. **After the trial ends: what next.** Offers the same case in the other version. If the user already has a completed trial of that case number in the other version, it lists each judge's verdict in both trials, one row per judge, with no total. After a failed trial it offers to start the same version again.
+4. **Then:** the 4 advocate arguments, defence on the left, prosecution on the right. Each card shows the position; the points, strongest point against, doubt and closing open with **Read more**.
    **Read more** opens the answer as a book: one part per page, turned with Back and Next, the arrow keys or a swipe.
    Every card names the LLM that played that participant.
-4. **Last:** run details (version, time started, time finished).
-5. A fixed line under the verdicts: "These verdicts are separate. They are not combined. The judgment is yours."
+5. **Last:** run details (version, time started, time finished).
+6. A fixed line under the verdicts: "These verdicts are separate. They are not combined. The judgment is yours."
 
 ### 12.3 Interaction model
 
-The user can only: fill the charge sheet, start a run in version 1 or 2, open a past run, start a new run, open **Read more** on a card and turn its pages, log in, sign up, log out. No other controls.
+The user can only: fill the charge sheet, start a run in version 1 or 2 (from the home page or the end of a trial), open a past run, start a new run, open **Read more** on a card and turn its pages, open **How the judges must decide**, log in, sign up, log out. No other controls.
 
 ### 12.4 Feedback
 
 | State | What the user sees |
 |---|---|
 | AI service not set up | Notice on the home page: "The AI service is not set up yet." The start button explains why it can't run |
-| Run starting | The clicked button shows "Starting…" and neither button can be clicked |
-| Agent pending | Grey "Waiting" |
-| Agent running | "Working…" with a spinner |
+| Run starting | The picked version is marked "✓ Selected" with a gold border, the other one fades, and neither button can be clicked. After about a second the loading screen opens |
+| Run in progress | Loading screen: who is working now, "n of 7 answers ready" with a bar, and each agent as Waiting, Working…, Ready, Failed or Not run |
+| Run ended while watching | The full page fades in (at once with reduced motion) |
 | Agent ok | Green "Done" |
 | Agent failed | Red "Failed" with the reason |
 | Agent skipped | Grey "Not run" with the reason |
@@ -322,7 +321,7 @@ The user can only: fill the charge sheet, start a run in version 1 or 2, open a 
 | 6 | The app is deployed, the repository is public with its audit trail | Live Vercel URL; public repo with commits and `docs/` |
 | 7 | A visitor cannot start a run or see any run | `POST /api/runs` without a session returns `401` |
 | 8 | User A cannot see user B's runs | Two accounts; `GET /api/runs/:id` for the other user's run returns `404` |
-| 9 | The rate limit works | The run over `RUNS_PER_HOUR` returns `429` |
+| 9 | One run at a time | Starting a run while another is running returns `409` |
 | 10 | No secret is in the repository or the browser | Search the repo and the built client bundle for the key names' values |
 | 11 | Both versions run in the same app: version 1 with one LLM, version 2 with 7 different LLMs | Unit tests on the model lists; one real run of each; each card names its LLM |
 

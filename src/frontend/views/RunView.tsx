@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Book, type BookPage } from "@/frontend/components/Book";
 import { AgentEmblem, FlameEmblem, Seal, SwordEmblem } from "@/frontend/components/Emblems";
+import { TrialLoading } from "@/frontend/views/TrialLoading";
+import { WhatNext } from "@/frontend/views/WhatNext";
 import type {
   AdvocateKey,
   AdvocateOutput,
@@ -25,6 +27,8 @@ const POLL_MS = 2000;
 
 export function RunView({ id }: { id: string }) {
   const [data, setData] = useState<RunData | null>(null);
+  // True once we have seen this trial running: then its results fade in.
+  const [watched, setWatched] = useState(false);
   const [problem, setProblem] = useState<"not-found" | "signed-out" | "offline" | null>(null);
 
   useEffect(() => {
@@ -42,7 +46,10 @@ export function RunView({ id }: { id: string }) {
         if (stopped) return;
         setData(next);
         setProblem(null);
-        if (next.run.status === "running") timer = setTimeout(poll, POLL_MS);
+        if (next.run.status === "running") {
+          setWatched(true);
+          timer = setTimeout(poll, POLL_MS);
+        }
       } catch {
         if (stopped) return;
         setProblem("offline");
@@ -82,8 +89,13 @@ export function RunView({ id }: { id: string }) {
   const byAgent = Object.fromEntries(data.outputs.map((o) => [o.agent, o])) as Record<AgentKey, OutputRow>;
   const { run } = data;
 
+  // Nothing of the answers shows until the whole trial has ended.
+  if (run.status === "running") {
+    return <TrialLoading run={run} byAgent={byAgent} offline={problem === "offline"} />;
+  }
+
   return (
-    <article className="flex flex-col gap-10">
+    <article className={`flex flex-col gap-10 ${watched ? "reveal" : ""}`}>
       {problem === "offline" && (
         <p role="status" className="border-l-2 border-gold bg-gold/10 px-4 py-2 text-[0.95rem]">
           Lost connection. Retrying…
@@ -108,6 +120,8 @@ export function RunView({ id }: { id: string }) {
           These verdicts are separate. They are not combined. The judgment is yours.
         </p>
       </section>
+
+      <WhatNext key={run.id} run={run} />
 
       <div className="ornament text-xs" aria-hidden>
         ◆
@@ -154,6 +168,16 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
   );
 }
 
+// The title is the question itself, up to its question mark. What follows
+// it (how to judge) is folded, not lost. Without a question mark the
+// first line is the title.
+function splitQuestion(question: string): { title: string; rest: string } {
+  const text = question.trim();
+  const mark = text.indexOf("?");
+  const end = mark >= 0 ? mark + 1 : text.includes("\n") ? text.indexOf("\n") : text.length;
+  return { title: text.slice(0, end).trim(), rest: text.slice(end).trim() };
+}
+
 function StatusLine({ run }: { run: RunData["run"] }) {
   const lines: Record<RunStatus, { label: string; tone: string; text: string }> = {
     running: {
@@ -178,6 +202,7 @@ function StatusLine({ run }: { run: RunData["run"] }) {
     },
   };
   const l = lines[run.status];
+  const { title, rest } = splitQuestion(run.charge_sheet.question);
   return (
     <header className="flex flex-col gap-3">
       <p className="flex flex-wrap items-baseline gap-x-3 smallcaps text-gold">
@@ -186,8 +211,18 @@ function StatusLine({ run }: { run: RunData["run"] }) {
         <span>· Case {run.case_id}</span>
       </p>
       <h1 className="max-w-4xl font-display text-2xl leading-snug tracking-wide md:text-3xl">
-        {run.charge_sheet.question.split("\n")[0]}
+        {title}
       </h1>
+      {rest && (
+        <details className="group max-w-3xl">
+          <summary className="w-fit cursor-pointer list-none py-1 text-parchment-dim underline decoration-rule underline-offset-4 hover:text-parchment [&::-webkit-details-marker]:hidden">
+            How the judges must decide{" "}
+            <span aria-hidden className="group-open:hidden">▾</span>
+            <span aria-hidden className="hidden group-open:inline">▴</span>
+          </summary>
+          <p className="mt-2 whitespace-pre-line text-parchment-dim">{rest}</p>
+        </details>
+      )}
       <div
         role="status"
         className={`flex flex-wrap items-baseline gap-x-3 border-y border-rule py-3 ${run.status === "failed" ? "bg-blood/10" : ""}`}

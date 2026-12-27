@@ -19,7 +19,9 @@ export const ADVOCATE_SHAPE: AnswerShape = {
   name: "advocate_answer",
   schema: shape({
     position: text,
-    points: list,
+    // Three named places instead of a list: a list cannot be told to stop
+    // at 3 items by every LLM, and a fourth point fails the whole run.
+    points: shape({ first: text, second: text, third: text }),
     strongestPointAgainst: objectionAndAnswer,
     doubt: text,
     closing: text,

@@ -16,9 +16,9 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
 | 6 | The app is deployed, the repository is public with its audit trail | ✅ Public repo · ⏳ deploy pending |
 | 7 | A visitor cannot start a run or see any run | ✅ Passed |
 | 8 | User A cannot see user B's runs | ✅ Code and database rules passed · ⏳ two-account test pending |
-| 9 | The rate limit works | ✅ Code reviewed · ⏳ live test pending (needs the key) |
+| 9 | One run at a time | ✅ Code reviewed · ⏳ live test pending |
 | 10 | No secret is in the repository or the browser | ✅ Passed |
-| 11 | Both versions run in the same app | ✅ Unit tests and real LLM runs passed · ⏳ one completed run of each version in the app pending |
+| 11 | Both versions run in the same app | ✅ Passed, with a completed run of each version in the app |
 
 ## Details
 
@@ -96,14 +96,12 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
   - Row Level Security is on for `runs` and `outputs`. With the public key, nothing can be read or written. The server key can read and write (a test row was added and removed).
 - **Pending:** the two-account test (user B asks for user A's run and gets `404`).
 
-### 9 · Rate limit
+### 9 · One run at a time
 
-- **How:** read `src/backend/auth/rateLimit.ts` and `POST /api/runs`.
-- **Result:**
-  - Over `RUNS_PER_HOUR` runs (default 5) in 60 minutes answers `429` "You've reached N runs this hour. Try again later."
-  - A second run while one is `running` answers `409` "A run is already in progress."
-  - A run stuck in `running` for over 10 minutes no longer blocks.
-- **Pending:** the live test. Without the key, `POST /api/runs` stops earlier with `503`, so this can only be run once the key is set.
+- **How:** read `src/backend/auth/oneRun.ts` and `POST /api/runs`.
+- **Result:** a second run while one is running answers `409` "A run is already in progress. Wait for it to finish." This happens before anything is saved and before any LLM call. A run stuck for more than 10 minutes no longer blocks.
+- **Removed:** the limit of 5 runs per hour (decision D25). It worked: on 27 Dec 2026 the app refused a sixth run within the hour.
+- **Pending:** a live test of the `409`.
 
 ### 10 · No secrets in the repository or the browser
 
@@ -121,8 +119,14 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
 - **Real runs:** version 1 completed 1 of 1. Version 2 completed 2 of 3, in 17 and 29 seconds. In the third, `claude-haiku-5.5` returned invalid JSON as Tyrion; the run ended as `failed` and the 3 judges were `skipped`, as the spec requires.
 - **How often answers are invalid:** 64 more single calls with the Tyrion prompt gave 63 valid answers. OpenRouter's JSON mode was tried in 44 of them and did not clearly help, so it is not used.
 - **After sending the answer shape (decision D23):** 30 of 30 single calls to `claude-haiku-5.5` were valid, and 3 of 3 full runs completed (version 1 once, version 2 twice).
+- **After asking for three named points (decision D26):** 24 of 24 single Grey Worm calls to `claude-haiku-5.5` were valid, and 8 of 8 calls to the four advocate LLMs of version 2 (27 Dec 2026).
 - **Migration `002_versions.sql`:** applied on 26 Dec 2026. The older run is kept, marked version 1, with an LLM on all 7 outputs.
-- **Pending:** one completed run of each version through the app.
+- **Through the app (26 Dec 2026):** version 1 completed with 1 LLM on all 7 outputs; version 2 completed with 7 different LLMs. Read back from the database.
+
+## Trying the other version (27 Dec 2026)
+
+- **How:** a temporary page with test data (deleted, never committed) at 1366 px and 375 px wide.
+- **Result:** the suggestion appears only after a trial ends. After version 1 its button sent version 2. With a trial of each version it listed both sets of verdicts, one row per judge and no total. A failed trial offered the same version again. Nothing scrolled sideways at 375 px.
 
 ## Other checks run
 

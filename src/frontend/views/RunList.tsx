@@ -2,17 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { RunStatus, TribunalVersion } from "@/shared/types";
+import type { RunSummary } from "@/frontend/runSummary";
+import type { RunStatus } from "@/shared/types";
 import { VERSION_INFO } from "@/shared/types";
-
-type RunSummary = {
-  id: string;
-  caseId: string;
-  version: TribunalVersion;
-  status: RunStatus;
-  createdAt: string;
-  verdicts: { judge: string; status: string; verdict: string | null }[];
-};
 
 const STATUS_LABEL: Record<RunStatus, [string, string]> = {
   running: ["Running", "text-gold-bright"],
@@ -71,15 +63,7 @@ export function RunList() {
                 {run.verdicts.map((v) => (
                   <span key={v.judge} className="text-[0.95rem]">
                     <span className="text-ash">{v.judge}:</span>{" "}
-                    {v.verdict ? (
-                      <span className={v.verdict === "NOT JUSTIFIED" ? "text-blood-bright" : "text-steel-bright"}>
-                        {v.verdict.toLowerCase()}
-                      </span>
-                    ) : (
-                      <span className="italic text-ash">
-                        {v.status === "failed" ? "failed" : v.status === "skipped" ? "not run" : "…"}
-                      </span>
-                    )}
+                    <VerdictWord entry={v} />
                   </span>
                 ))}
               </span>
@@ -89,5 +73,20 @@ export function RunList() {
         );
       })}
     </ol>
+  );
+}
+
+export function VerdictWord({ entry }: { entry: { status: string; verdict: string | null } }) {
+  if (entry.verdict) {
+    return (
+      <span className={entry.verdict === "NOT JUSTIFIED" ? "text-blood-bright" : "text-steel-bright"}>
+        {entry.verdict.toLowerCase()}
+      </span>
+    );
+  }
+  return (
+    <span className="italic text-ash">
+      {entry.status === "failed" ? "failed" : entry.status === "skipped" ? "not run" : "…"}
+    </span>
   );
 }

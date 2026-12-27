@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { startRun } from "@/frontend/startRun";
 import type { FieldErrors } from "@/shared/validate";
 import { validateChargeSheet } from "@/shared/validate";
 import type { ChargeSheet, TribunalVersion } from "@/shared/types";
@@ -27,6 +28,10 @@ const VERSION_TEXT: Record<TribunalVersion, string> = {
   1: "The same AI model plays all four lawyers and all three judges.",
   2: "Each lawyer and each judge is played by a different AI model.",
 };
+
+// The picked version stays on screen at least this long before the trial
+// page opens, so people see their choice. The run starts at once.
+const SHOW_CHOICE_MS = 1200;
 
 export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
   const router = useRouter();
@@ -67,33 +72,18 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
     }
 
     setStarting(version);
-    try {
-      const res = await fetch("/api/runs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chargeSheet: check.value, version }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        runId?: string;
-        error?: string;
-        fieldErrors?: FieldErrors;
-      };
-      if (res.ok && data.runId) {
-        router.push(`/runs/${data.runId}`);
-        return;
-      }
-      if (data.fieldErrors) {
-        setErrors(data.fieldErrors);
-        setShowDetails(true);
-      }
-      if (res.status === 401) {
-        setFormError("You've been logged out. Log in again to start.");
-      } else {
-        setFormError(data.error ?? `Something went wrong (${res.status}). Try again.`);
-      }
-    } catch {
-      setFormError("Couldn't reach the server. Check your internet and try again.");
+    const choiceShown = new Promise((done) => setTimeout(done, SHOW_CHOICE_MS));
+    const result = await startRun(check.value, version);
+    if (result.ok) {
+      await choiceShown;
+      router.push(`/runs/${result.runId}`);
+      return;
     }
+    if (result.fieldErrors) {
+      setErrors(result.fieldErrors);
+      setShowDetails(true);
+    }
+    setFormError(result.message);
     setStarting(null);
   }
 
@@ -136,8 +126,17 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         {VERSIONS.map((v) => (
-          <section key={v} aria-label={VERSION_INFO[v].name} className="sheet flex flex-col gap-2 p-5 sm:p-6">
-            <h2 className="font-display text-xl tracking-wide text-gold-bright">{VERSION_INFO[v].name}</h2>
+          <section
+            key={v}
+            aria-label={VERSION_INFO[v].name}
+            className={`sheet flex flex-col gap-2 p-5 transition-opacity duration-300 motion-reduce:transition-none sm:p-6 ${starting === v ? "chosen" : starting ? "opacity-35" : ""}`}
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="font-display text-xl tracking-wide text-gold-bright">{VERSION_INFO[v].name}</h2>
+              <span role="status" className="smallcaps text-gold-bright">
+                {starting === v && "✓ Selected"}
+              </span>
+            </div>
             <p className="text-lg">{VERSION_INFO[v].llms}</p>
             <p className="mb-2 text-parchment-dim">{VERSION_TEXT[v]}</p>
             <button
@@ -154,7 +153,7 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
       <p className="italic text-ash">
         {aiReady === false
           ? "Waiting for the AI key."
-          : "The case, the roles and the rules are the same in both. Takes about a minute or two."}
+          : "The case, the roles and the rules are the same in both. Usually takes less than a minute."}
       </p>
 
       <div className="sheet">

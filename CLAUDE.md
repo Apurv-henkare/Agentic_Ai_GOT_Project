@@ -29,11 +29,13 @@ src/app/               Next.js routing only, kept thin: pages / , /login , /runs
 src/app/api/           POST+GET /api/runs, GET /api/runs/[id], GET /api/status
 src/frontend/          BROWSER: components/ (Header, Emblems, Book, Cast, Scene,
                        Backdrop),
-                       forms/ (LoginForm, ChargeSheetForm), views/ (RunView, RunList), supabaseBrowser.ts
+                       forms/ (LoginForm, ChargeSheetForm),
+                       views/ (RunView, TrialLoading, WhatNext, RunList),
+                       startRun.ts, runSummary.ts, supabaseBrowser.ts
 src/backend/           SERVER ONLY: tribunal/ (orchestrator, promptText, promptFiles,
                        answerShapes),
                        llm/ (openrouter, models), database/ (adminClient, serverClient, runStore),
-                       auth/ (session, rateLimit)
+                       auth/ (session, oneRun)
 src/shared/            used by both: types.ts, validate.ts (Zod), env.ts (public values)
 src/proxy.ts           refreshes the Supabase session, redirects logged-out visitors to /login (Next.js 16 renamed middleware to proxy)
 tests/                 Vitest tests

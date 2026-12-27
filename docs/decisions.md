@@ -128,3 +128,32 @@ Each entry records what was decided, why, and when. Newest last.
 
 **Decision:** Each call sends its answer shape as a JSON schema (structured output), the same way in both versions. There are still no retries, and the Zod checks are unchanged: they decide whether an answer is valid.
 **Why:** A version 1 trial failed in the app. `claude-haiku-5.5`, as Grey Worm, closed its answer after 3 points and left out the last three parts. An earlier test run failed on the same LLM. With the shape sent, the same prompt gave 30 valid answers out of 30.
+
+### D24 · 27 Dec 2026 · A normal website, with a suggestion to try the other version
+
+**Decision:** The site stays a normal website with cards. **Read more** opens in place again, and the pop-up book is gone. When a trial ends, a box under the verdicts offers the same case in the other version, or lists both sets of verdicts, one row per judge and never totalled.
+**Why:** The user tried the whole site as an open book, on the branch `feature/book-site`, and decided the idea was bad. That branch is kept as a record and is not merged; its own D24 to D26 apply only there. They had also noticed that nothing told a reader to try the other version.
+**Replaces:** D21. Read more works as in D20.
+
+### D25 · 27 Dec 2026 · No hourly limit on runs
+
+**Decision:** The limit of 5 runs per user per hour (D3) is removed, with its setting `RUNS_PER_HOUR`. A user can still have only one run in progress.
+**Why:** The user hit the limit while testing, and expects almost nobody else to use the site. The course does not ask for a limit.
+**Risk accepted:** Anyone who creates an account can use the AI budget. The OpenRouter key stops at $5 in total.
+
+### D26 · 27 Dec 2026 · Three named points instead of a list
+
+**Decision:** An advocate's 3 points are asked for as `first`, `second` and `third`, not as a list. The rule is still exactly 3 points: a missing or an extra one fails the answer and is never dropped or filled in. The app stores and shows them as before. Both versions use it.
+**Why:** A version 1 trial failed because Grey Worm (`claude-haiku-5.5`) wrote a good answer with 4 points. The answer shape said "a list" and could not say how long. Named places leave no room for a fourth.
+**Rejected:** Keeping the first 3 of 4 points (that changes what the advocate said), and retrying (D5: each agent is called once).
+
+### D27 · 27 Dec 2026 · Read more opens the small book again
+
+**Decision:** **Read more** opens the pop-up book of D21 again. The rest of D24 stays: a normal website, with the box that suggests the other version.
+**Why:** D24 removed two things, but the user only meant the website as a book. Opened in place, an answer became one long narrow column, which is what the small book was made to avoid.
+
+### D28 · 27 Dec 2026 · A loading screen while a trial runs
+
+**Decision:** While a run is in progress, the page shows only a loading screen. When the run ends, the whole page fades in. Before, each answer appeared in its card as it arrived.
+**Why:** The user wanted to see that the trial is working, and to get the results in one go instead of a page that keeps changing.
+**Kept honest:** The progress is the stored state of the 7 calls, not a timer. A failed run ends the loading screen too and shows its reason.

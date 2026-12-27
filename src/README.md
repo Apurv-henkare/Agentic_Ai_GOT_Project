@@ -24,7 +24,7 @@ Browser ──► Front end ──► API ──► Back end ──► Database 
 ## A run, file by file
 
 1. `frontend/forms/ChargeSheetForm.tsx` sends the charge sheet and the chosen version to `POST /api/runs`.
-2. `app/api/runs/route.ts` checks the session (`backend/auth/session.ts`), the input (`shared/validate.ts`) and the limits (`backend/auth/rateLimit.ts`), picks the LLMs for the version (`backend/llm/models.ts`), then saves the run (`backend/database/`).
+2. `app/api/runs/route.ts` checks the session (`backend/auth/session.ts`), the input (`shared/validate.ts`) and that no other run is in progress (`backend/auth/oneRun.ts`), picks the LLMs for the version (`backend/llm/models.ts`), then saves the run (`backend/database/`).
 3. `backend/tribunal/orchestrator.ts` runs the 4 advocates, then the 3 judges, each a single call through `backend/llm/openrouter.ts`, with prompts from `backend/tribunal/promptFiles.ts` and `promptText.ts`.
 4. Each answer is checked by `shared/validate.ts` and saved by `backend/database/runStore.ts`.
 5. `frontend/views/RunView.tsx` polls `GET /api/runs/:id` every 2 seconds and shows the result.

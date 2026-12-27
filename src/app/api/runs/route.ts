@@ -3,7 +3,7 @@ import { getSessionUser, unauthorized } from "@/backend/auth/session";
 import { aiConfig, callOpenRouter } from "@/backend/llm/openrouter";
 import { modelsFor } from "@/backend/llm/models";
 import { loadPromptLibrary } from "@/backend/tribunal/promptFiles";
-import { checkRunLimits } from "@/backend/auth/rateLimit";
+import { hasRunInProgress } from "@/backend/auth/oneRun";
 import { supabaseRunStore } from "@/backend/database/runStore";
 import { createAdminClient } from "@/backend/database/adminClient";
 import { runTribunal } from "@/backend/tribunal/orchestrator";
@@ -43,8 +43,9 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient();
-  const limits = await checkRunLimits(admin, user.id);
-  if (!limits.ok) return NextResponse.json({ error: limits.message }, { status: limits.status });
+  if (await hasRunInProgress(admin, user.id)) {
+    return NextResponse.json({ error: "A run is already in progress. Wait for it to finish." }, { status: 409 });
+  }
 
   const library = await loadPromptLibrary();
   const models = modelsFor(version, ai.model);
