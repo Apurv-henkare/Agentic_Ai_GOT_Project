@@ -21,6 +21,12 @@ export const goodAdvocate: AdvocateOutput = {
   closing: "Judge the act by what was known then.",
 };
 
+// The same answer the way an LLM sends it: the points in three named places.
+export const rawAdvocate = {
+  ...goodAdvocate,
+  points: { first: "First point.", second: "Second point.", third: "Third point." },
+};
+
 export const goodJudge: JudgeOutput = {
   verdict: "NOT JUSTIFIED",
   mainPrinciple: "No one may execute on private authority.",

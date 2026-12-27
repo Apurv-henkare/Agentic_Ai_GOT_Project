@@ -6,7 +6,7 @@ import { runTribunal, type RunStore } from "@/backend/tribunal/orchestrator";
 import type { AgentKey } from "@/shared/types";
 import { modelsFor, VERSION_2_MODELS } from "@/backend/llm/models";
 import { AGENT_KEYS } from "@/shared/types";
-import { goodAdvocate, goodJudge, library, sheet } from "./fixtures";
+import { goodJudge, library, rawAdvocate, sheet } from "./fixtures";
 import { isVersion } from "@/shared/validate";
 import { readFileSync } from "node:fs";
 
@@ -35,7 +35,7 @@ function fakeModel(override: Partial<Record<AgentKey, Awaited<ReturnType<CallMod
     calls.push(messages);
     const agent = agentOf(messages);
     if (override[agent]) return override[agent]!;
-    const body = agent.startsWith("judge_") ? goodJudge : goodAdvocate;
+    const body = agent.startsWith("judge_") ? goodJudge : rawAdvocate;
     return { ok: true, raw: JSON.stringify(body) };
   };
   return { call, calls };
@@ -62,7 +62,7 @@ describe("run protocol", () => {
       order.push(`start:${agent}`);
       await new Promise((r) => setTimeout(r, agent.startsWith("judge_") ? 1 : 5));
       order.push(`end:${agent}`);
-      return { ok: true, raw: JSON.stringify(agent.startsWith("judge_") ? goodJudge : goodAdvocate) };
+      return { ok: true, raw: JSON.stringify(agent.startsWith("judge_") ? goodJudge : rawAdvocate) };
     };
     await runTribunal({ sheet, library, models, callModel: call, store });
     const lastAdvocateEnd = Math.max(...["jon_snow", "tyrion", "daenerys", "grey_worm"].map((a) => order.indexOf(`end:${a}`)));
@@ -153,7 +153,7 @@ describe("the two versions", () => {
       const agent = agentOf(messages);
       used[agent] = model;
       prompts[agent] = JSON.stringify(messages);
-      return { ok: true, raw: JSON.stringify(agent.startsWith("judge_") ? goodJudge : goodAdvocate) };
+      return { ok: true, raw: JSON.stringify(agent.startsWith("judge_") ? goodJudge : rawAdvocate) };
     };
     expect(await runTribunal({ sheet, library, models: map, callModel: call, store: memoryStore().store })).toBe("completed");
     return { used, prompts };
@@ -189,11 +189,11 @@ describe("answer shapes sent to the LLM", () => {
     const call: CallModel = async (messages, _model, shape) => {
       const agent = agentOf(messages);
       shapes[agent] = [...shape.schema.required].sort();
-      return { ok: true, raw: JSON.stringify(agent.startsWith("judge_") ? goodJudge : goodAdvocate) };
+      return { ok: true, raw: JSON.stringify(agent.startsWith("judge_") ? goodJudge : rawAdvocate) };
     };
     await runTribunal({ sheet, library, models, callModel: call, store: memoryStore().store });
     for (const agent of AGENT_KEYS) {
-      const sample = agent.startsWith("judge_") ? goodJudge : goodAdvocate;
+      const sample = agent.startsWith("judge_") ? goodJudge : rawAdvocate;
       expect(shapes[agent]).toEqual(Object.keys(sample).sort());
     }
   });

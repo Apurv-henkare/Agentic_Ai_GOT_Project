@@ -140,3 +140,9 @@ Each entry records what was decided, why, and when. Newest last.
 **Decision:** The limit of 5 runs per user per hour (D3) is removed, with its setting `RUNS_PER_HOUR`. A user can still have only one run in progress.
 **Why:** The user hit the limit while testing, and expects almost nobody else to use the site. The course does not ask for a limit.
 **Risk accepted:** Anyone who creates an account can use the AI budget. The OpenRouter key stops at $5 in total.
+
+### D26 · 27 Dec 2026 · Three named points instead of a list
+
+**Decision:** An advocate's 3 points are asked for as `first`, `second` and `third`, not as a list. The rule is still exactly 3 points: a missing or an extra one fails the answer and is never dropped or filled in. The app stores and shows them as before. Both versions use it.
+**Why:** A version 1 trial failed because Grey Worm (`claude-haiku-5.5`) wrote a good answer with 4 points. The answer shape said "a list" and could not say how long. Named places leave no room for a fourth.
+**Rejected:** Keeping the first 3 of 4 points (that changes what the advocate said), and retrying (D5: each agent is called once).

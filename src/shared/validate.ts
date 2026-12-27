@@ -58,9 +58,14 @@ export function countWords(s: string): number {
 // Extra keys are ignored; only the required ones are checked and kept.
 export const advocateOutputSchema = z.object({
   position: text("position"),
+  // Asked for as three named places, so an LLM cannot write two or four.
+  // Strict: an extra point is a failure, it is never dropped silently.
   points: z
-    .array(text("a point"), { error: "points must be a list" })
-    .length(3, { error: "points must have exactly 3 items" }),
+    .strictObject(
+      { first: text("points.first"), second: text("points.second"), third: text("points.third") },
+      { error: "points must have exactly first, second and third" },
+    )
+    .transform((p): [string, string, string] => [p.first, p.second, p.third]),
   strongestPointAgainst: pair("strongestPointAgainst"),
   doubt: text("doubt"),
   closing: text("closing").refine((s) => countWords(s) <= MAX_CLOSING_WORDS, {

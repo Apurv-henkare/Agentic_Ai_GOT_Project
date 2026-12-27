@@ -119,6 +119,7 @@ Last run: **21 Dec 2026**, on commit `1d05eab` and later, on a local machine (Wi
 - **Real runs:** version 1 completed 1 of 1. Version 2 completed 2 of 3, in 17 and 29 seconds. In the third, `claude-haiku-5.5` returned invalid JSON as Tyrion; the run ended as `failed` and the 3 judges were `skipped`, as the spec requires.
 - **How often answers are invalid:** 64 more single calls with the Tyrion prompt gave 63 valid answers. OpenRouter's JSON mode was tried in 44 of them and did not clearly help, so it is not used.
 - **After sending the answer shape (decision D23):** 30 of 30 single calls to `claude-haiku-5.5` were valid, and 3 of 3 full runs completed (version 1 once, version 2 twice).
+- **After asking for three named points (decision D26):** 24 of 24 single Grey Worm calls to `claude-haiku-5.5` were valid, and 8 of 8 calls to the four advocate LLMs of version 2 (27 Dec 2026).
 - **Migration `002_versions.sql`:** applied on 26 Dec 2026. The older run is kept, marked version 1, with an LLM on all 7 outputs.
 - **Through the app (26 Dec 2026):** version 1 completed with 1 LLM on all 7 outputs; version 2 completed with 7 different LLMs. Read back from the database.
 

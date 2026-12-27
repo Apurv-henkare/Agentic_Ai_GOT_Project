@@ -122,7 +122,7 @@ Each agent is told to answer with **one JSON object only**. The back end parses 
 ```json
 {
   "position": "One sentence: was the killing justified, and why.",
-  "points": ["point 1", "point 2", "point 3"],
+  "points": { "first": "point 1", "second": "point 2", "third": "point 3" },
   "strongestPointAgainst": { "objection": "...", "answer": "..." },
   "doubt": "One unclear fact or what-if that could change the outcome.",
   "closing": "120 words or fewer."
@@ -132,7 +132,7 @@ Each agent is told to answer with **one JSON object only**. The back end parses 
 | Rule | Check |
 |---|---|
 | `position` | Non-empty string |
-| `points` | Exactly 3 non-empty strings |
+| `points` | Exactly `first`, `second` and `third`, each a non-empty string. A missing or an extra point fails. Stored as a list of 3 |
 | `strongestPointAgainst` | Both `objection` and `answer` non-empty |
 | `doubt` | Non-empty string |
 | `closing` | Non-empty, **at most 120 words** (split on whitespace) |

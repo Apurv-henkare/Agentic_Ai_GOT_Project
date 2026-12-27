@@ -7,11 +7,11 @@ Answer with **one JSON object and nothing else**: no text before or after it, no
 ```json
 {
   "position": "One sentence that says whether the killing was justified, and why.",
-  "points": [
-    "Point 1, backed by facts from the charge sheet.",
-    "Point 2, backed by facts from the charge sheet.",
-    "Point 3, backed by facts from the charge sheet."
-  ],
+  "points": {
+    "first": "Point 1, backed by facts from the charge sheet.",
+    "second": "Point 2, backed by facts from the charge sheet.",
+    "third": "Point 3, backed by facts from the charge sheet."
+  },
   "strongestPointAgainst": {
     "objection": "The strongest point against your side, stated fairly.",
     "answer": "Your answer to it."
@@ -23,7 +23,7 @@ Answer with **one JSON object and nothing else**: no text before or after it, no
 
 Rules that are checked automatically:
 
-- `points` has exactly 3 items.
+- `points` has exactly 3 points: `first`, `second` and `third`.
 - `closing` has 120 words or fewer.
 - No field may be empty.
 
