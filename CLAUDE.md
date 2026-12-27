@@ -30,7 +30,7 @@ src/app/api/           POST+GET /api/runs, GET /api/runs/[id], GET /api/status
 src/frontend/          BROWSER: components/ (Header, Emblems, Book, Cast, Scene,
                        Backdrop),
                        forms/ (LoginForm, ChargeSheetForm),
-                       views/ (RunView, WhatNext, RunList),
+                       views/ (RunView, TrialLoading, WhatNext, RunList),
                        startRun.ts, runSummary.ts, supabaseBrowser.ts
 src/backend/           SERVER ONLY: tribunal/ (orchestrator, promptText, promptFiles,
                        answerShapes),

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Book, type BookPage } from "@/frontend/components/Book";
 import { AgentEmblem, FlameEmblem, Seal, SwordEmblem } from "@/frontend/components/Emblems";
+import { TrialLoading } from "@/frontend/views/TrialLoading";
 import { WhatNext } from "@/frontend/views/WhatNext";
 import type {
   AdvocateKey,
@@ -26,6 +27,8 @@ const POLL_MS = 2000;
 
 export function RunView({ id }: { id: string }) {
   const [data, setData] = useState<RunData | null>(null);
+  // True once we have seen this trial running: then its results fade in.
+  const [watched, setWatched] = useState(false);
   const [problem, setProblem] = useState<"not-found" | "signed-out" | "offline" | null>(null);
 
   useEffect(() => {
@@ -43,7 +46,10 @@ export function RunView({ id }: { id: string }) {
         if (stopped) return;
         setData(next);
         setProblem(null);
-        if (next.run.status === "running") timer = setTimeout(poll, POLL_MS);
+        if (next.run.status === "running") {
+          setWatched(true);
+          timer = setTimeout(poll, POLL_MS);
+        }
       } catch {
         if (stopped) return;
         setProblem("offline");
@@ -83,8 +89,13 @@ export function RunView({ id }: { id: string }) {
   const byAgent = Object.fromEntries(data.outputs.map((o) => [o.agent, o])) as Record<AgentKey, OutputRow>;
   const { run } = data;
 
+  // Nothing of the answers shows until the whole trial has ended.
+  if (run.status === "running") {
+    return <TrialLoading run={run} byAgent={byAgent} offline={problem === "offline"} />;
+  }
+
   return (
-    <article className="flex flex-col gap-10">
+    <article className={`flex flex-col gap-10 ${watched ? "reveal" : ""}`}>
       {problem === "offline" && (
         <p role="status" className="border-l-2 border-gold bg-gold/10 px-4 py-2 text-[0.95rem]">
           Lost connection. Retrying…
@@ -110,7 +121,7 @@ export function RunView({ id }: { id: string }) {
         </p>
       </section>
 
-      {run.status !== "running" && <WhatNext key={run.id} run={run} />}
+      <WhatNext key={run.id} run={run} />
 
       <div className="ornament text-xs" aria-hidden>
         ◆

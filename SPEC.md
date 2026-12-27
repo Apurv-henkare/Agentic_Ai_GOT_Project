@@ -273,7 +273,7 @@ Row Level Security is on for both tables. `select` is allowed when the run belon
 3. Reviews the pre-filled charge sheet, edits it if they want, clicks **Start version 1** or **Start version 2**.
    - Invalid field → message next to the field, nothing sent.
    - A run already running → message above the buttons, nothing started.
-4. Goes to `/runs/:id` and watches progress for the 7 agents.
+4. Goes to `/runs/:id` and sees a loading screen with the real progress of the 7 agents. No answer shows until the whole run has ended; then the full page fades in.
 5. When it ends, reads the 4 arguments and the 3 verdicts side by side.
    - An advocate failed → red notice at the top: "This run failed: no verdicts were produced." Failed advocate card shows the reason. Judges show "Not run".
    - A judge failed → that judge's column is red with the reason. The other verdicts still show.
@@ -301,8 +301,8 @@ The user can only: fill the charge sheet, start a run in version 1 or 2 (from th
 |---|---|
 | AI service not set up | Notice on the home page: "The AI service is not set up yet." The start button explains why it can't run |
 | Run starting | The clicked button shows "Starting…" and neither button can be clicked |
-| Agent pending | Grey "Waiting" |
-| Agent running | "Working…" with a spinner |
+| Run in progress | Loading screen: who is working now, "n of 7 answers ready" with a bar, and each agent as Waiting, Working…, Ready, Failed or Not run |
+| Run ended while watching | The full page fades in (at once with reduced motion) |
 | Agent ok | Green "Done" |
 | Agent failed | Red "Failed" with the reason |
 | Agent skipped | Grey "Not run" with the reason |

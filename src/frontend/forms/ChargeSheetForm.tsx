@@ -138,7 +138,7 @@ export function ChargeSheetForm({ initial }: { initial: ChargeSheet }) {
       <p className="italic text-ash">
         {aiReady === false
           ? "Waiting for the AI key."
-          : "The case, the roles and the rules are the same in both. Takes about a minute or two."}
+          : "The case, the roles and the rules are the same in both. Usually takes less than a minute."}
       </p>
 
       <div className="sheet">

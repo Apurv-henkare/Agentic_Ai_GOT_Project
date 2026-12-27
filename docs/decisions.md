@@ -151,3 +151,9 @@ Each entry records what was decided, why, and when. Newest last.
 
 **Decision:** **Read more** opens the pop-up book of D21 again. The rest of D24 stays: a normal website, with the box that suggests the other version.
 **Why:** D24 removed two things, but the user only meant the website as a book. Opened in place, an answer became one long narrow column, which is what the small book was made to avoid.
+
+### D28 · 27 Dec 2026 · A loading screen while a trial runs
+
+**Decision:** While a run is in progress, the page shows only a loading screen. When the run ends, the whole page fades in. Before, each answer appeared in its card as it arrived.
+**Why:** The user wanted to see that the trial is working, and to get the results in one go instead of a page that keeps changing.
+**Kept honest:** The progress is the stored state of the 7 calls, not a timer. A failed run ends the loading screen too and shows its reason.
